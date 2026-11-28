@@ -72,4 +72,6 @@ harry-rogers.com/
 
 ## License
 
-Personal content and project case studies © Harry Rogers. Source code licensed under the [MIT License](LICENSE).
+The website source code is licensed under the [MIT License](LICENSE).
+
+Personal content, CV data, schematics, photography, and project case studies (`src/content/`, `src/data/`, and `public/`) are © 2026 Harry Rogers. All rights reserved.
