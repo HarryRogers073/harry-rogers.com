@@ -1,69 +1,107 @@
 ---
-title: "Low-Level PIC Microcontroller Assembly (MPASM) Library"
-summary: "Cycle-accurate MPASM assembly routines for Microchip PIC16F873 and PIC16F84A: hardware UART command reception, Timer 2 register control, and dynamic PWM duty cycle modulation."
+title: "Bare-Metal PIC Microcontroller Assembly (MPASM) Library"
+summary: "Bare-metal MPASM assembly firmware for Microchip PIC16F873 and PIC16F84A: RB4 Interrupt-on-Change radio receiver pulse decoding, Timer1 signal-loss watchdog, and hardware CCP1 PWM duty modulation."
 date: 2026-01-15
-tags: ["Assembly", "MPASM", "PIC16", "PWM", "UART", "Microchip", "Embedded Systems"]
+tags: ["Assembly", "MPASM", "PIC16", "PWM", "Timers", "Microchip", "Embedded Systems"]
 featured: true
 status: "complete"
 repo: "https://github.com/HarryRogers073/pic-microcontroller-code"
 order: 7
 thumbnail: "/images/projects/pic/pickit.png"
-badge: "Cycle-Accurate MPASM Assembly"
+badge: "Bare-Metal MPASM Assembly"
 ---
 
 ## Project Overview
 
-A low-level bare-metal firmware library engineered in **pure MPASM Assembly Language** for the **Microchip PIC16F873** and **PIC16F84A** 8-bit Harvard architecture microcontrollers, developed for advanced embedded systems coursework at the **University of Brighton** and awarded a **First Class 79% (A)**.
+A bare-metal firmware library written in **Microchip MPASM Assembly** for the **PIC16F873** and **PIC16F84A** 8-bit Harvard-architecture microcontrollers, developed across embedded systems coursework at the **University of Brighton** (First Class 79% / A) and independent hardware builds.
 
-The project focuses on register-level execution, cycle-accurate timing loops, interrupt servicing, and bus orchestration without relying on compiler abstractions or runtime overhead.
+The project focuses on direct hardware register configuration, bank switching (`STATUS, RP0`), edge-triggered interrupt servicing, hardware timers, and hardware PWM generation without compiler abstractions.
 
 ---
 
-## Core Circuit: PIC16F873 Reference Design
+## Core Circuit: PIC16F873 Reference Setup
 
-The flagship hardware system pairs two PIC16F873 microcontrollers over a full-duplex hardware UART serial bus. The master controller samples real-time analogue/digital inputs and streams command packets to the slave controller, which dynamically computes PWM waveforms and drives high-power peripheral loads.
+The reference hardware uses a **PIC16F873** clocked by an external crystal oscillator with ICSP programming pins (`PGD`/`PGC`) for flashing and debugging via a Microchip PICkit programmer:
 
 ![PIC16F873 Core Circuit Schematic](/images/projects/pic/pic.png)
-*Figure 1: PIC16F873 reference circuit showing the 16 MHz crystal oscillator with 20 pF load capacitors, ICSP programming pins (PGD/PGC), and a current-limited LED output on RB0.*
+*Figure 1: PIC16F873 reference circuit showing the external crystal oscillator with 20 pF load capacitors, ICSP programming pins (PGD/PGC), and a current-limited LED output on RB0.*
 
 ---
 
-## System Specifications & Registers
+## Hardware Architecture & Target Registers
+
+The flagship assembly routine (`16F873_RX_to_PWM.asm`) decodes standard 1 ms to 2 ms radio-controlled (RC) receiver pulses arriving on `RB4` and maps the measured pulse width onto the hardware CCP1 PWM output on `PORTC, 2`, with a hardware watchdog fail-safe if signal frames stop arriving:
 
 | Feature | Hardware Implementation | Target Registers |
 | :--- | :--- | :--- |
-| **Microcontroller** | Microchip PIC16F873 (28-pin DIP, 20 MHz Crystal) | `PORTA`, `PORTB`, `PORTC` |
-| **Serial Bus** | Hardware USART (Asynchronous 9600 Baud, 8-N-1) | `RCSTA`, `TXSTA`, `SPBRG`, `RCREG` |
-| **PWM Output** | Hardware CCP1/CCP2 in PWM Mode with Timer 2 | `CCP1CON`, `CCPR1L`, `T2CON`, `PR2` |
-| **Display Drivers** | Multiplexed Common-Cathode 7-Segment Hex Displays | Direct bit latching on `PORTB` & `PORTC` |
-| **Interrupts** | RX Serial Interrupt & Timer Overflow ISR | `INTCON`, `PIE1`, `PIR1` |
+| **Microcontroller** | Microchip PIC16F873 (28-pin DIP) | `PORTA`, `PORTB`, `PORTC`, `ADCON1` |
+| **RC Pulse Capture** | `RB4` Interrupt-on-Change + Timer0 (1:16 prescaler, 16 µs ticks) | `INTCON`, `OPTION_REG`, `TMR0` |
+| **Fail-Safe Watchdog** | Timer1 ~65.5 ms overflow timeout forcing PWM safely OFF on signal loss | `TMR1H`, `TMR1L`, `PIR1` |
+| **PWM Output** | Hardware CCP1 in PWM mode clocked by Timer2 (~984 Hz) | `CCP1CON`, `CCPR1L`, `T2CON`, `PR2` |
+| **Diagnostic Outputs** | Direct byte latching on Port C LEDs (`16F873_RX_to_LEDs_PORTC.ASM`) | `TRISC`, `PORTC` |
 
 ---
 
-## PWM Modulation & Timer State Machine
+## Interrupt-Driven Pulse Decoder & PWM Flow
 
-The pulse-width modulation subsystem relies on hardware Timer 2 (`TMR2`) and period register `PR2` to generate clean, jitter-free square waves without loading the CPU:
+On a rising edge at `RB4`, the interrupt service routine clears `TMR0` and resets the `TMR1` signal-loss watchdog. On the falling edge, it reads `TMR0`, subtracts the 1 ms base offset (`0x3E` / 62 ticks), clamps the result to the 1 ms active range, shifts left twice (`RLF`) to scale into an 8-bit duty cycle, and writes `CCPR1L`:
 
-![PWM State Flowchart & Period Modulation](/images/projects/pic/pwm-flowchart.png)
-*Figure 2: Execution flowchart for dynamic PWM duty cycle adjustment and UART packet decoding state transitions.*
-
----
-
-## Register-Level MPASM Assembly Implementation
-
-The assembly routines leverage direct bit manipulation, bank switching (`STATUS, RP0`), and cycle-accurate delay loops:
-
-![MPASM Assembly UART-to-PWM Firmware Card](/images/projects/pic/code-mpasm-uart-pwm.png)
-*Figure 3: Carbon-style syntax-highlighted MPASM assembly showing USART configuration, bank selection, and CCP1 PWM duty cycle loading.*
+![Interrupt-Driven RC Pulse Decoder and PWM Flowchart](/images/projects/pic/pwm-flowchart.png)
+*Figure 2: Main loop and Interrupt Service Routine (ISR) flowchart for PORTB pin-change detection, Timer0 pulse-width capture, and PWM duty-cycle updates.*
 
 ---
 
-## Assembly Firmware Modules
+## Register-Level MPASM Assembly Excerpt
 
-- **`16F873_RX_to_PWM.asm`:** Hardware UART packet reception triggering dynamic PWM duty-cycle modulation.
-- **`16F873_RX_to_LEDs_PORTC.ASM`:** Direct byte latching and parallel register bit driving for visual diagnostics on Port C.
-- **`PWM.asm` & `PWM_Simple.asm`:** Hardware Timer 2 (TMR2) and PR2 period registers for high-efficiency pulse modulation.
-- **`SimplePWMTest.asm`:** Automated bench verification loop for pulse width integrity checking.
+Excerpt from `firmware_asm/16F873_RX_to_PWM.asm` handling `RB4` edge detection, Timer0 pulse capture, Timer1 watchdog reset, and scaling into the CCP1 PWM register:
+
+```asm
+ISR
+    BCF     INTCON,GIE          ; Disable interrupts inside ISR
+    MOVWF   W_TEMP              ; Save W register
+    MOVF    STATUS,W
+    MOVWF   STATUS_TEMP         ; Save STATUS register
+
+    MOVF    PORTB,W
+    MOVWF   CURR_PORTB
+    XORWF   PREV_PORTB,W        ; Identify which PORTB bits changed
+    ANDLW   0x10                ; Mask RB4 (bit 4)
+    BTFSC   STATUS,Z            ; Ignore changes on other pins
+    GOTO    ISR_EXIT
+
+    MOVF    CURR_PORTB,W
+    MOVWF   PREV_PORTB
+    BTFSS   CURR_PORTB,0x04     ; Rising or falling edge on RB4?
+    GOTO    HITOLO              ; Falling edge: end of RC pulse
+    GOTO    LOTOHI              ; Rising edge: start of RC pulse
+
+LOTOHI
+    CLRF    TMR0                ; Start pulse-width measurement
+    CLRF    TMR1H               ; Reset Timer1 signal-loss watchdog
+    CLRF    TMR1L
+    BCF     PIR1,0              ; Clear TMR1IF overflow flag
+    GOTO    ISR_EXIT
+
+HITOLO
+    MOVF    TMR0,W              ; Capture elapsed ticks
+    MOVWF   PWM_TEMP
+    MOVLW   0x3E                ; Subtract 1 ms base offset (62 ticks)
+    SUBWF   PWM_TEMP,F
+    BTFSC   STATUS,C
+    GOTO    CHECK_UPPER
+    MOVLW   0xFF                ; Under 1 ms: force OFF state
+    MOVWF   PULSEWID
+    GOTO    ISR_EXIT
+```
+
+---
+
+## Included Assembly Firmware Modules
+
+- **`16F873_RX_to_PWM.asm`:** Interrupt-driven RC radio receiver pulse decoder with Timer0 width capture, Timer1 65.5 ms fail-safe timeout, and CCP1 hardware PWM output.
+- **`16F873_RX_to_LEDs_PORTC.ASM`:** Decodes RC receiver pulses into an 8-bit value driving Port C diagnostic LEDs and CCP1 PWM.
+- **`PWM.asm` & `PWM_Simple.asm`:** Hardware Timer2 (`TMR2`) and `PR2` period configuration for CCP1 pulse-width modulation.
+- **`SimplePWMTest.asm`:** Bench test routine for checking PWM duty-cycle output behaviour.
 
 ---
 
@@ -72,9 +110,8 @@ The assembly routines leverage direct bit manipulation, bank switching (`STATUS,
 - **GitHub Repository:** [HarryRogers073/pic-microcontroller-code](https://github.com/HarryRogers073/pic-microcontroller-code)
 - **Author:** Harry Rogers (University of Brighton)
 - **Target Silicon:** Microchip PIC16F873, PIC16F84A
-- **Compilers & IDEs:** Microchip MPLAB X IDE, MPASM Assembler, MPLAB XC8
-- **Programmer:** Microchip PICkit 3 / PICkit 4 In-Circuit Debugger
+- **Toolchain & Programmer:** Microchip MPLAB X IDE, MPASM Assembler, MPLAB XC8, PICkit 3
 - **Attribution & Provenance:**
-  - **MPASM Assembly Firmware (`firmware_asm/`):** All register-level assembly routines (`16F873_RX_to_PWM.asm`, `16F873_RX_to_LEDs_PORTC.ASM`, `PWM.asm`, `SimplePWMTest.asm`) were authored and verified by Harry Rogers.
-  - **Embedded C Drivers (`firmware_c/`):** Differential drive, ultrasonic ranging, and sensor routines developed for the mobile sensor buggy project by Harry Rogers & Albie Gullis. The I2C character LCD driver (`lcd.c`) was adapted from a tutorial by Khaled Magdy (DeepBlueEmbedded).
+  - **MPASM Assembly Firmware (`firmware_asm/`):** All register-level assembly routines (`16F873_RX_to_PWM.asm`, `16F873_RX_to_LEDs_PORTC.ASM`, `PWM.asm`, `PWM_Simple.asm`, `SimplePWMTest.asm`) were written and tested by Harry Rogers.
+  - **Embedded C Drivers (`firmware_c/`):** Motor control, ultrasonic ranging, and sensor routines developed for university robotics projects by Harry Rogers & Albie Gullis. The character LCD driver (`lcd.c`) was adapted from a tutorial by Khaled Magdy (DeepBlueEmbedded).
   - Microchip register include files (`p16f873.inc`, `<xc.h>`) are copyright Microchip Technology Inc.

@@ -1,8 +1,8 @@
 # Harry Rogers - Personal Engineering Portfolio
 
-The official portfolio website for **Harry Rogers**, Hardware Test Engineer based in Sussex, UK.
+The official portfolio website for **Harry Rogers**, Test Engineer based in Horsham, West Sussex, UK.
 
-Showcases professional defence robotics test engineering at Chess Dynamics, industrial avionics experience at BAE Systems, and capstone academic projects in FPGA digital systems, Hardware-in-the-Loop (HIL) verification, embedded firmware, and autonomous robotics.
+Showcases test engineering at Chess Dynamics, Systems Engineering placement experience at BAE Systems (Electronic Systems), and university projects in FPGA Hardware-in-the-Loop (HIL) verification (VAIDAR), digital systems, embedded firmware, and MATLAB instrumentation.
 
 - **Production URL:** [www.harry-rogers.com](https://www.harry-rogers.com)
 - **LinkedIn:** [linkedin.com/in/harryrogers073](https://www.linkedin.com/in/harryrogers073/)
@@ -12,18 +12,18 @@ Showcases professional defence robotics test engineering at Chess Dynamics, indu
 
 ## Technical Stack
 
-- **Framework:** [Astro 5](https://astro.build) (Static Site Generation)
+- **Framework:** [Astro 7](https://astro.build) (Static Site Generation)
 - **Language:** TypeScript, HTML5, Modern CSS (Glassmorphism & Custom Properties)
-- **Content:** MDX Content Collections for detailed technical case studies
-- **Deployment:** Cloudflare Pages / Vercel with automated CI/CD pipeline
-- **Optimisation:** Zero external client frameworks; lightweight custom canvas for background flow animations
+- **Content:** MDX Content Collections for technical project write-ups
+- **Deployment:** Vercel with automated CI/CD pipeline
+- **Optimisation:** Zero external client frameworks; lightweight custom canvas for background animations
 
 ---
 
 ## Local Development
 
 ### Prerequisites
-- Node.js (v18.17.0 or higher)
+- Node.js (v22.12.0 or higher)
 - npm or pnpm
 
 ### Setup

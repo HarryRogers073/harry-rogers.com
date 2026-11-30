@@ -9,17 +9,17 @@
  */
 
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { profile, about, awards } from '../data/profile';
+import { profile, about, awards, publications } from '../data/profile';
 
 ---
 
-<BaseLayout title="About" description="About Harry Rogers: Hardware Test Engineer & IET Prize Winner 2026.">
+<BaseLayout title="About" description="About Harry Rogers: Test Engineer & IET Prize Winner 2026.">
   <section class="section about-section">
     <div class="container about-layout">
       
       <div class="about-sidebar">
         <div class="profile-card card">
-          <img src="/images/harry-rogers.jpg" alt="Harry Rogers — Hardware Test Engineer at Chess Dynamics" class="profile-avatar" />
+          <img src="/images/harry-rogers.jpg" alt="Harry Rogers, Test Engineer at Chess Dynamics" class="profile-avatar" />
           <h2>{profile.name}</h2>
           <p class="role-text">{profile.title}</p>
           <p class="location-line">
@@ -70,10 +70,15 @@ import { profile, about, awards } from '../data/profile';
                   <strong>{a.title} ({a.year})</strong>
                   <span class="muted">{a.org}</span>
                 </div>
-                {a.title.includes('IET Prize') && (
+                {a.title === 'The IET Prize' && (
                   <p class="award-desc">
-                    Awarded for exceptional academic excellence and First Class 80% performance in BEng Electronic &amp; Computer Engineering at the University of Brighton. 
+                    Awarded as the department's most outstanding student (First-Class 80% in BEng Electronic &amp; Computer Engineering, University of Brighton). 
                     <a href={profile.ietCertificate} target="_blank" rel="noopener">View Official Certificate ↗</a>
+                  </p>
+                )}
+                {a.title === 'IET Sussex Prize' && (
+                  <p class="award-desc">
+                    Awarded as Most Meritorious First-Year Student at the University of Brighton.
                   </p>
                 )}
               </li>
@@ -81,10 +86,25 @@ import { profile, about, awards } from '../data/profile';
           </ul>
         </div>
 
+        <div class="honors-card card">
+          <h3>Publications</h3>
+          <ul class="awards-detailed-list">
+            {publications.map((pub) => (
+              <li>
+                <div class="award-header">
+                  <strong>{pub.title}</strong>
+                  <span class="muted">{pub.venue}</span>
+                </div>
+                <p class="award-desc">{pub.details}</p>
+              </li>
+            ))}
+          </ul>
+        </div>
+
         <div class="card career-highlight-card">
-          <h3>Professional Philosophy</h3>
+          <h3>Professional Approach</h3>
           <p class="muted">
-            Good hardware testing is about catching failure modes early with reliable automation. Whether I'm testing electro-optical directors on defence rigs or writing FPGA testbenches, I focus on building clear, reproducible test environments.
+            Good test engineering is about isolating faults methodically and removing repetitive manual work with reliable software tools. Whether debugging serial and Ethernet traffic on electro-optical systems or verifying Verilog on an Artix-7 FPGA, I focus on deterministic, reproducible workflows.
           </p>
         </div>
       </div>

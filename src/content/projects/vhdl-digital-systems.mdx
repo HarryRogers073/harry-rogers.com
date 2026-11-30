@@ -1,8 +1,8 @@
 ---
 title: "VHDL Digital Systems & FPGA Logic Design"
-summary: "Modular digital logic and FPGA hardware description library in IEEE VHDL: multi-floor elevator FSM, synchronous request queue, 2's complement ALU, and registers."
+summary: "Modular digital logic and FPGA hardware description library in IEEE VHDL: multi-floor elevator FSM, request queue, arithmetic units, clock divider, and 7-segment decoder verified in Quartus and ModelSim."
 date: 2025-05-20
-tags: ["VHDL", "FPGA", "Intel Quartus Prime", "ModelSim", "FSM", "Digital Systems", "EDA"]
+tags: ["VHDL", "FPGA", "Quartus", "ModelSim", "FSM", "Digital Systems"]
 featured: true
 status: "complete"
 repo: "https://github.com/HarryRogers073/vhdl-digital-systems"
@@ -13,63 +13,92 @@ badge: "RTL Logic & FSM Synthesis"
 
 ## Project Overview
 
-A modular digital logic and FPGA hardware description library written in **IEEE standard VHDL**, developed for the **Digital Systems Design** curriculum at the **University of Brighton** and earning a **First Class 84% (A+)**.
+A modular digital logic and FPGA hardware description library written in **IEEE VHDL**, developed for the **Digital Systems Design** module at the **University of Brighton** (First Class 84% / A+).
 
-The repository implements synchronous finite state machines (FSMs), priority request arbitration queues, arithmetic sub-units (ALUs, ripple adders, multipliers, magnitude comparators), sequential shift registers, and seven-segment display decoders synthesised in **Intel Quartus Prime** and verified through gate-level timing simulations in **ModelSim**.
+The repository implements synchronous finite state machines (FSMs), floor request queueing, combinational arithmetic blocks (2-bit multiplier, 4-bit subtractor, 4-bit magnitude comparator, 1-bit full adder), clock dividers, and seven-segment display decoders synthesised in **Quartus** and verified through timing simulations in **ModelSim**.
 
 ---
 
 ## Physical FPGA Hardware Testbed
 
-The flagship multi-floor elevator controller was compiled onto an **Altera/Intel Cyclone FPGA** and deployed to a physical hardware testing harness consisting of tactile floor call switches, emergency stop buttons, and LED position indicators:
-
+The multi-floor elevator controller was synthesised onto an **Intel DE0-Nano (Cyclone) FPGA** and tested on a physical bench harness with floor call buttons, an emergency stop input, and LED indicators for floor position and door state.
 
 ---
 
 ## ModelSim Timing Simulation & Verification
 
-Prior to silicon programming, the complete digital architecture underwent cycle-accurate timing simulation in **ModelSim** to verify setup/hold slack, asynchronous reset handling, and state transition latency:
+Before loading onto hardware, the digital architecture underwent functional and timing simulation in **ModelSim** to verify clock-edge behaviour, floor call handling, door sequencing, and emergency stop interlocks:
 
 ![ModelSim Timing Waveform Verification Matrix](/images/projects/vhdl/modelsim-timing-simulation.png)
-*Figure 1: ModelSim functional and timing waveform trace illustrating clock edge alignment, floor queue arbitration, door open/close timeouts, and state register transitions.*
+*Figure 1: ModelSim waveform trace illustrating clock alignment, floor call processing, door sequencing, and state register transitions.*
 
 ---
 
 ## Architecture Specifications: Multi-Floor Elevator Controller
 
-| Subsystem Module | Entity Name | Description | Key Signals |
+| Subsystem Module | Entity File | Description | Key Signals |
 | :--- | :--- | :--- | :--- |
-| **Main FSM Controller** | `Lift.vhd` | Finite state machine coordinating motor direction, floor arrival, and door sequencing. | `clk`, `reset`, `floor_req`, `motor_up`, `motor_down`, `door_open` |
-| **Synchronous Queue** | `Queue.vhd` | FIFO/priority queue latching external floor calls and scheduling the shortest path. | `req_in`, `serviced`, `next_target` |
-| **Door Actuator** | `doors_but_better.vhd` | Timed door cycle controller with safety obstacle pause and auto-retract. | `door_sensor`, `timer_done`, `door_state` |
-| **Clock Prescaler** | `clock_div1.vhd` | Integer clock divider converting 50 MHz FPGA system clock down to 1 Hz visual update pulses. | `clk_50MHz`, `clk_1Hz` |
-| **Display Decoder** | `bin2hex.vhd` | 4-bit binary to active-low 7-segment hex character mapping. | `data_in[3:0]`, `seg_out[6:0]` |
+| **Main Lift Controller** | `Lift.vhd` | Top-level lift FSM managing floor calls, travel direction, door LED states, and emergency stop interlock. | `clk_in`, `slow_clk`, `emergency`, `outside_lift_buttons`, `inside_lift_buttons`, `lift_leds`, `door_leds` |
+| **Request Queue** | `Queue.vhd` | Request latching and floor scheduling logic. | Floor request inputs and target selection |
+| **Door Controller** | `doors_but_better.vhd` | Timed door cycle logic with safety pause/retract behaviour. | Door sensor, timer, and door state outputs |
+| **Clock Divider** | `clock_div1.vhd` | Integer clock prescaler dividing the 50 MHz FPGA clock for visible state transitions. | `clk_in`, divided clock output |
+| **Display Decoder** | `bin2hex.vhd` | 4-bit binary to active-low 7-segment hex character decoder. | 4-bit binary input, 7-segment output |
 
 ---
 
-## VHDL Finite State Machine Implementation
+## IEEE VHDL Implementation Excerpt
 
-The core elevator logic is structured as a two-process synchronous FSM separating combinatorial next-state logic from clocked sequential state registers:
+Excerpt from `elevator_fsm/Lift.vhd` showing the top-level entity ports, 50 MHz clock divider process, and floor/emergency control logic:
 
-![VHDL Elevator Finite State Machine Code Card](/images/projects/vhdl/code-vhdl-lift-fsm.png)
-*Figure 2: Carbon-style syntax-highlighted IEEE VHDL listing defining the finite state enumeration (`IDLE`, `MOVING_UP`, `MOVING_DOWN`, `DOOR_OPEN`), clock synchronisation process, and next-state transition logic.*
+```vhdl
+entity Lift is
+    generic (
+        clock_divider : integer := 50000000
+    );
+    port (
+        clk_in               : in    std_logic;
+        slow_clk             : inout std_logic;
+        emergency            : in    std_logic;
+        door_leds            : inout std_logic_vector(2 downto 0);
+        lift_leds            : inout std_logic_vector(3 downto 0);
+        outside_lift_buttons : inout std_logic_vector(5 downto 0);
+        inside_lift_buttons  : inout std_logic_vector(3 downto 0)
+    );
+end entity Lift;
+
+-- Clock division process generating slow_clk from 50 MHz FPGA input
+process (clk_in)
+    variable count : integer range 0 to clock_divider;
+begin
+    if rising_edge(clk_in) then
+        count := count + 1;
+        if count < clock_divider / 2 then
+            slow_clk <= '0';
+        elsif count < clock_divider then
+            slow_clk <= '1';
+        else
+            count := 0;
+        end if;
+    end if;
+end process;
+```
 
 ---
 
 ## Arithmetic & Sequential Building Blocks
 
-In addition to the elevator system, the repository contains a library of synthesiseable digital logic primitives:
+Alongside the elevator controller, the repository includes synthesisable digital logic building blocks:
 
 ### 1. Original RTL by Harry Rogers
 - **`bitMultip.vhd`:** Combinational 2-bit binary multiplier array.
-- **`Comp4.vhd`:** 4-bit unsigned magnitude comparator ($A > B$, $A = B$, $A < B$).
-- **`Sub4.vhd`:** 4-bit dedicated binary subtractor.
-- **`full_adder_vhdl_code.vhd`:** Structural 1-bit full adder primitive with carry propagation.
+- **`Comp4.vhd`:** 4-bit unsigned magnitude comparator (A > B, A = B, A < B).
+- **`Sub4.vhd`:** 4-bit binary subtractor.
+- **`full_adder_vhdl_code.vhd`:** Structural 1-bit full adder with carry propagation.
 - **`bin2hex.vhd`:** 4-bit binary to 7-segment hex display decoder.
 - **`clock_div1.vhd`:** Synchronous integer clock frequency prescaler.
 
 ### 2. University Coursework Reference Modules (Designed by Chris Knight)
-- **`Adder_Sub.vhd`:** Selectable ripple-carry adder/subtractor provided as laboratory coursework reference material.
+- **`Adder_Sub.vhd`:** Selectable ripple-carry adder/subtractor provided as laboratory reference material.
 - **`Counter.vhd` & `CounterTB.vhd`:** Synchronous up/down counter reference implementation.
 - **`ShiftReg1.vhd`:** 4-bit shift register reference implementation.
 
@@ -80,6 +109,5 @@ In addition to the elevator system, the repository contains a library of synthes
 - **GitHub Repository:** [HarryRogers073/vhdl-digital-systems](https://github.com/HarryRogers073/vhdl-digital-systems)
 - **Author:** Harry Rogers (University of Brighton)
 - **Coursework Context:** Digital Systems Design (First Class 84%, A+)
-- **Synthesis & P&R:** Intel Quartus Prime Lite / Standard Edition
-- **Simulation:** ModelSim-Intel FPGA Starter Edition
-- **Hardware Target:** Altera / Intel Cyclone II / IV / DE2 Development Boards
+- **Synthesis & Simulation:** Intel Quartus II / Quartus Prime, ModelSim-Intel FPGA
+- **Hardware Target:** Intel DE0-Nano (Altera/Intel Cyclone FPGA)

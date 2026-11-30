@@ -1,6 +1,6 @@
 ---
 title: "MATLAB Engineering Suite: Telemetry Apps, DSP Filters & Simulink"
-summary: "Interactive App Designer telemetry instruments, PIC16F84A opcode explorer, Bilinear Transform filter synthesis, Simulink audio pipeline, and HDL export."
+summary: "Interactive MATLAB App Designer serial oscilloscope and PIC16F84A instruction explorer, 11th-order Butterworth IIR vs 324th-order Hamming FIR audio crossover design, Simulink simulation, and HDL Coder export."
 date: 2026-02-10
 tags: ["MATLAB", "Simulink", "App Designer", "DSP", "HDL Coder", "Audio"]
 featured: true
@@ -13,64 +13,71 @@ badge: "Virtual Instruments & DSP"
 
 ## Project Overview
 
-A consolidated collection of engineering instruments, digital signal processing (DSP) pipelines, and simulation tools built in **MATLAB & Simulink** across advanced engineering coursework at the **University of Brighton** (First Class 84% Virtual Instrumentation & Upper Second Class 68% DSP).
+A collection of desktop engineering instruments, digital signal processing (DSP) scripts, and simulation models built in **MATLAB & Simulink** across **Embedded Systems 3** (First Class 84%) and **Digital Signal Processing** (Upper Second Class 68%) at the **University of Brighton**.
 
-The repository bridges graphical desktop application design in **MATLAB App Designer**, low-level microprocessor architecture simulation, continuous-to-discrete filter synthesis via the **Bilinear Transformation**, and automated synthesiseable **HDL IP core generation**.
+The repository brings together graphical desktop applications in **MATLAB App Designer**, a PIC16F84A opcode explorer, loudspeaker crossover filter synthesis comparing Butterworth IIR and Hamming-windowed FIR designs, fixed-point Q15 quantisation analysis, and synthesisable RTL export via **MATLAB HDL Coder**.
 
 ---
 
 ## Flagship App 1: Multi-Channel Telemetry Dashboard
 
-Developed for real-time monitoring of embedded sensors over serial COM interfaces. Features live strip-chart plotting, dynamic gain scaling, calibration offsets, and audible out-of-bounds safety alarms.
-
+Built in MATLAB App Designer (`HarryRogers_22835293_EO631_GUI_APP.mlapp`) to communicate over serial telemetry with a physical microcontroller ADC. Features live real-time waveform plotting, scaling, calibration offsets, threshold alarms, and JSON-driven sensor configuration profiles (`app_designer/config_schemas/`).
 
 ---
 
 ## Flagship App 2: PIC16F84A Instruction Explorer
 
-An interactive CPU architectural emulator designed for embedded systems pedagogy. Visualises how machine opcodes are decoded and trace register state modifications cycle-by-cycle:
-
+An interactive CPU architecture explorer (`PIC16F84A_Instruction_Explorer.mlapp`) visualising PIC16F84A opcode decoding, register state updates (`W`, `STATUS`, `PORTA`, `PORTB`), and ALU flag transitions step-by-step.
 
 ---
 
 ## Digital Signal Processing (DSP) Filter Design
 
-The suite includes mathematically rigorous digital filter synthesis using both IIR (Infinite Impulse Response) and FIR (Finite Impulse Response) methodologies:
+The DSP scripts design and compare IIR (Infinite Impulse Response) and FIR (Finite Impulse Response) loudspeaker crossover filters sampled at 44.1 kHz (1,800 Hz cutoff):
 
 | Filter Type | Order | Design Method | Passband Ripple | Stopband Attenuation | Phase Response |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| **Butterworth IIR** | 11th Order | Bilinear Transform with Frequency Pre-warping | Flat (0 dB) | -66 dB / decade roll-off | Non-linear |
-| **Hamming Window FIR** | 324th Order | Sinc truncation with Hamming window tapering | ±0.05 dB | -53 dB | Perfectly Linear |
+| **Butterworth IIR** | 11th Order | `fdesign.lowpass` (`butter`) | Flat (0 dB) | Steep roll-off | Non-linear |
+| **Hamming Window FIR** | 324th Order | Windowed sinc (`fir1` / Hamming) | ±0.05 dB | -53 dB | Linear |
 
 ### Frequency Response & Spectrum Analysis
 
 Comparing the attenuation characteristics and stopband rejection between the 11th-order Butterworth IIR filter and 324th-order Hamming FIR filter:
 
 ![324th-Order Hamming FIR vs 11th-Order Butterworth IIR Spectrum Analysis](/images/projects/matlab/dsp-spectrum-analyzer.jpg)
-*Figure 1: Spectrum analyser comparison between the synthesised 324th-order Hamming FIR filter and 11th-order Butterworth IIR filter under white noise and audio stimulus.*
+*Figure 1: Spectrum analyser comparison between the 324th-order Hamming FIR filter and 11th-order Butterworth IIR filter under white noise and audio stimulus.*
 
 ### Bode & Phase Angle Characterisation
 
 ![Filter Bode Response and Phase Angle Plots](/images/projects/matlab/dsp-filter-bode-comparison.jpg)
-*Figure 2: Magnitude and phase Bode plots showing pole/zero placement, cutoff transition steepness, and phase linearity across the audible frequency band.*
+*Figure 2: Magnitude and phase Bode plots showing cutoff transition steepness and phase linearity across the audio frequency band.*
 
 ---
 
-## Bilinear Transformation MATLAB Implementation
+## MATLAB Filter Definition Excerpt
 
-Below is the core MATLAB algorithm applying frequency pre-warping to translate continuous analogue $s$-domain transfer functions into discrete $z$-domain filter coefficients:
+Excerpt from `dsp_filter_design/Butterworth.m` constructing the 11th-order discrete-time Butterworth low-pass filter object (44.1 kHz sample rate, 1,800 Hz cutoff) used in the crossover comparisons and Simulink model:
 
-![MATLAB Bilinear Transformation Filter Synthesis Card](/images/projects/matlab/code-matlab-butterworth.png)
-*Figure 3: Carbon-style syntax-highlighted MATLAB script computing pre-warped cutoff frequencies and synthesising normalised filter polynomials.*
+```matlab
+function Hd = Butterworth
+%BUTTERWORTH Returns a discrete-time filter object.
+
+Fs = 44100;  % Sampling Frequency (Hz)
+N  = 11;     % Filter Order
+Fc = 1800;   % Cutoff Frequency (Hz)
+
+h  = fdesign.lowpass('N,F3dB', N, Fc, Fs);
+Hd = design(h, 'butter');
+```
 
 ---
 
 ## Repository Structure & Modules
 
-- **`app_designer/`**: Contains `.mlapp` standalone binary and source definitions for the Telemetry Dashboard and PIC16F84A CPU Explorer.
-- **`dsp_filter_design/`**: Filter synthesis scripts (`Butterworth.m`, `Hamming.m`) and spectrum analysis plotting functions.
-- **`simulink/`**: `Final_Model_2025A.slx` audio crossover simulation harness with dynamic interference injection.
-- **`hdl_export/`**: Automated script invoking MATLAB HDL Coder to generate synthesiseable VHDL/Verilog RTL cores from discrete filter objects.
+- **`app_designer/`**: `.mlapp` source files and JSON configuration schemas for the Multi-Channel Telemetry Dashboard and PIC16F84A Instruction Explorer.
+- **`dsp_filter_design/`**: Filter object definitions (`Butterworth.m`, `Hamming.m`), acoustic crossover comparisons (`Combined.m`, `New_Combined.m`), Q15 fixed-point analysis (`partg.m`), biquad SOS decomposition (`Part_h.m`), and transition-width sweeps (`test_widths.m`).
+- **`simulink/`**: `Final_Model_2025A.slx` audio crossover simulation model with noise injection and spectral comparison.
+- **`hdl_export/`**: Automated MATLAB HDL Coder export scripts (`export_hdl_IP.m`, `hdl_IP.m`) and testbenches generating synthesisable VHDL/Verilog RTL filter cores.
 
 ---
 
@@ -78,7 +85,7 @@ Below is the core MATLAB algorithm applying frequency pre-warping to translate c
 
 - **GitHub Repository:** [HarryRogers073/matlab-projects](https://github.com/HarryRogers073/matlab-projects)
 - **Author:** Harry Rogers (University of Brighton)
-- **Environment:** MATLAB R2022b–R2024b, Simulink, DSP System Toolbox, HDL Coder
+- **Environment:** MATLAB, Simulink, DSP System Toolbox, HDL Coder
 - **Attribution & Provenance:**
-  - **Custom Apps & Scripts:** The multi-channel sensor GUI (`HarryRogers_22835293_EO631_GUI_APP.mlapp`), PIC16F84A Instruction Explorer (`PIC16F84A_Instruction_Explorer.mlapp`), and DSP spectral comparison scripts (`Combined.m`, `New_Combined.m`, `partg.m`, `Part_h.m`) were designed and authored by Harry Rogers.
-  - **Toolbox Generated Filter Objects:** Filter transfer function definitions (`Butterworth.m`, `Hamming.m`) and coefficient files (`.fcf`) were exported using MATLAB Signal Processing and DSP System Toolboxes. MATLAB and Simulink are registered trademarks of The MathWorks, Inc.
+  - **Custom Apps & Scripts:** The multi-channel telemetry GUI (`HarryRogers_22835293_EO631_GUI_APP.mlapp`), PIC16F84A Instruction Explorer (`PIC16F84A_Instruction_Explorer.mlapp`), Simulink model (`Final_Model_2025A.slx`), and DSP analysis scripts (`Combined.m`, `New_Combined.m`, `partg.m`, `Part_h.m`, `test_widths.m`) were designed and written by Harry Rogers.
+  - **Toolbox-Generated Filter Objects:** Discrete filter objects (`Butterworth.m`, `Hamming.m`) and coefficient files (`.fcf`) were configured and exported using MathWorks Signal Processing and DSP System Toolboxes. MATLAB and Simulink are registered trademarks of The MathWorks, Inc.

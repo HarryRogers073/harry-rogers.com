@@ -1,6 +1,6 @@
 ---
-title: "Autonomous Combat Robotics Platform & Motor Controller"
-summary: "High-current dual H-bridge motor driver schematic, ultrasonic sonar ranging, and embedded C firmware. 2nd Place Winner in University Robot Wars tournament."
+title: "Combat Robotics Platform & Motor Controller"
+summary: "Dual H-bridge motor driver schematics, 3D CAD chassis, ultrasonic sonar ranging, and bare-metal Embedded C firmware for Microchip PIC microcontrollers. 2nd Place in the University Robot Wars tournament."
 date: 2024-03-25
 tags: ["Robotics", "Embedded C", "Proteus", "PIC Microcontroller", "Hardware Design"]
 featured: true
@@ -13,56 +13,51 @@ badge: "2nd Place Podium Finish"
 
 ## Project Overview
 
-Hardware schematics, custom PCB power distribution, and bare-metal embedded C firmware for an **Autonomous Combat Robotics Platform** built for the **University of Brighton Robot Wars Tournament** annual Engineering Design competition.
+Hardware schematics, power distribution, and bare-metal Embedded C firmware for a **Combat Robotics Platform** built for the **University of Brighton Engineering Design** Robot Wars tournament.
 
-The platform achieved a **2nd Place Podium Finish** in the collegiate combat tournament and earned a **First Class 82% (A+)** for mechanical reliability, control responsiveness, and electrical system design.
+The platform achieved a **2nd Place Finish** in the university tournament and earned a **First Class 82% (A+)** for mechanical reliability, motor drive integration, and electrical system design.
 
 ---
 
 ## Physical Robot Anatomy & 3D CAD
 
-The chassis was engineered to withstand severe physical impacts in the combat arena while maintaining a low centre of gravity for traction and rapid differential turning.
-
-
-### Mechanical CAD Modelling
-
-Before manufacturing and 3D printing custom brackets, the entire assembly was modelled in CAD to balance mass distribution, gear ratios, and battery placement:
+The chassis was designed to survive arena impacts while maintaining a low centre of gravity for traction and differential turning. Before machining and 3D printing brackets, the assembly was modelled in **SolidWorks CAD** to balance mass distribution, gear ratios, and battery placement:
 
 ![Robot 3D CAD Assembly Render](/images/projects/robot-wars/robot-cad-render.png)
 *Figure 1: 3D CAD mechanical render showing structural chassis plates, motor gearboxes, and bumper mounting geometry.*
 
 ---
 
-## Arena Tournament Performance
+## System Specifications & Results
 
-| Parameter | Specification / Benchmark |
+| Parameter | Specification / Outcome |
 | :--- | :--- |
-| **Tournament Placement** | **2nd Place Overall (Podium Finish)** |
+| **Tournament Placement** | **2nd Place Overall** |
 | **Academic Grade** | **First Class 82% (A+)** |
-| **Microcontroller** | Microchip PIC16F Series (Bare-metal Embedded C) |
-| **Motor Drive Topology** | Dual H-Bridge High-Current MOSFET Driver with PWM Throttle |
-| **Obstacle Detection** | Ultrasonic Sonar Transducer (HC-SR04) with Timer Capture |
-| **Turning Agility** | Zero-radius Differential Steering (Independent Left/Right PWM) |
-| **Tactical Subsystem** | 4-Phase Stepper Flipping Actuator + Audio/Visual Status Indicators |
+| **Microcontroller** | Microchip PIC16F873 (Bare-metal Embedded C, MPLAB XC8) |
+| **Motor Drive Topology** | Dual H-Bridge High-Current MOSFET Motor Drives |
+| **Obstacle / Target Sensing** | HC-SR04 Ultrasonic Sonar (`ultrasonic_driver.c`) |
+| **Steering Control** | Differential Drive (`forward`, `backward`, `turnLeft`, `turnRight`, `pivotLeft`, `pivotRight`) |
+| **Auxiliary Actuator** | 4-Phase Stepper Actuator (`newmain.c`) + Diagnostic LCD |
 
 ---
 
 ## Physical Hardware Construction
 
-The physical build integrated custom laser-cut chassis layers, dual battery rails for digital logic isolation, and heavy-duty wiring harnesses:
+The physical build integrated custom chassis layers, separated battery rails for logic isolation, and heavy-duty wiring harnesses:
 
 <div class="figure-grid">
   <div>
     <img src="/images/projects/robot-wars/robot-hardware-front.png" alt="Combat Robot Front View" />
-    <p style="font-size: 0.85rem; color: var(--text-muted); margin-top: 0.5rem; text-align: center;">Front view: HC-SR04 ultrasonic sonar eyes and reinforced ramming wedge.</p>
+    <p style="font-size: 0.85rem; color: var(--text-muted); margin-top: 0.5rem; text-align: center;">Front view: HC-SR04 ultrasonic sonar sensors and front ramming wedge.</p>
   </div>
   <div>
     <img src="/images/projects/robot-wars/robot-hardware-top.png" alt="Combat Robot Top View" />
-    <p style="font-size: 0.85rem; color: var(--text-muted); margin-top: 0.5rem; text-align: center;">Top view: Dual PIC microcontroller boards, logic rails and stepper driver.</p>
+    <p style="font-size: 0.85rem; color: var(--text-muted); margin-top: 0.5rem; text-align: center;">Top view: Dual PIC microcontroller boards, logic rails, and stepper driver.</p>
   </div>
   <div>
     <img src="/images/projects/robot-wars/robot-hardware-side.png" alt="Combat Robot Side View" />
-    <p style="font-size: 0.85rem; color: var(--text-muted); margin-top: 0.5rem; text-align: center;">Side profile: Low-slung drive wheels, high-traction tyres and battery bay.</p>
+    <p style="font-size: 0.85rem; color: var(--text-muted); margin-top: 0.5rem; text-align: center;">Side profile: Low-slung drive wheels, high-traction tyres, and battery bay.</p>
   </div>
 </div>
 
@@ -70,30 +65,56 @@ The physical build integrated custom laser-cut chassis layers, dual battery rail
 
 ## Circuit Schematics & Electrical Architecture
 
-To prevent motor inductive spikes from resetting the microcontroller during rapid forward-to-reverse transitions, the motor power stage was isolated with flyback diodes, decoupling capacitors, and dedicated ground planes.
+To prevent motor inductive spikes from resetting the microcontroller during rapid direction changes, the motor power stage used flyback protection, decoupling capacitors, and separated power/logic rails:
 
 ![Full Circuit Wiring & Microcontroller Schematic](/images/projects/robot-wars/robot-wiring-schematic.png)
-*Figure 2: Complete wiring schematic illustrating PIC microcontroller GPIO routing, motor driver H-bridge interfaces, sonar echo capture, and Hitachi HD44780 LCD pinout.*
+*Figure 2: Circuit wiring schematic showing PIC microcontroller GPIO routing, motor driver interfaces, sonar echo capture, and LCD connections.*
 
 ---
 
-## Embedded C Firmware Architecture
+## Embedded C Firmware Excerpt
 
-The firmware was implemented in bare-metal C using **MPLAB XC8**, structured as a non-blocking finite state machine (FSM) executing real-time sonar range polling, defensive evasion, and aggressive pursuit.
+The drive and actuator firmware was written in bare-metal Embedded C using **Microchip MPLAB XC8** (`MovementCode.c`, `ultrasonic_driver.c`, `newmain.c`). Excerpt from `firmware_xc8/drive_controller/MovementCode.c` showing differential steering manoeuvres and diagnostic status output:
 
-![Embedded C Motor Driver & Steering Routine](/images/projects/robot-wars/code-c-motor-driver.png)
-*Figure 3: Core Embedded C differential steering driver mapping tactical states (`DRIVE_FORWARD`, `PIVOT_LEFT`, `DEFENSIVE_SPIN`) to PWM duty cycles and H-bridge direction registers.*
+```c
+void pivotLeft(int steps) {
+    LCD_Clear();
+    LCD_Set_Cursor(1, 1);
+    LCD_Write_String("pivotLeft");
+    motorControl(steps, Static, CW);
+}
+
+void pivotRight(int steps) {
+    LCD_Clear();
+    LCD_Set_Cursor(1, 1);
+    LCD_Write_String("pivotRight");
+    motorControl(steps, CCW, Static);
+}
+
+void turnLeft(int steps) {
+    LCD_Clear();
+    LCD_Set_Cursor(1, 1);
+    LCD_Write_String("turnLeft");
+    motorControl(steps, CW, CW);
+}
+
+void turnRight(int steps) {
+    LCD_Clear();
+    LCD_Set_Cursor(1, 1);
+    LCD_Write_String("turnRight");
+    motorControl(steps, CCW, CCW);
+}
+```
 
 ---
 
 ## Source Code & Academic Attribution
 
 - **GitHub Repository:** [HarryRogers073/robot-wars](https://github.com/HarryRogers073/robot-wars)
-- **Author & Individual Role:** Harry Rogers (Lead Systems & Firmware Engineer)
-- **Context:** University of Brighton Robot Wars Competition (Collegiate Team Project)
-- **EDA & Simulation:** Labcenter Proteus 8 Professional
+- **Author & Individual Role:** Harry Rogers (Systems & Firmware, University of Brighton team project)
+- **EDA & Simulation:** Labcenter Proteus 8 Professional, SolidWorks CAD
 - **Firmware Toolchain:** Microchip MPLAB X IDE, XC8 Compiler
 - **Attribution & Provenance:**
-  - **Individual Contributions:** Harry Rogers engineered the high-current MOSFET H-bridge motor driver schematic in Proteus (`schematics_proteus/`), differential PWM drive routines (`MovementCode.c`), stepper weapon sequencing (`newmain.c`), and HC-SR04 sonar timer capture routines (`ultrasonic_driver.c`).
-  - **External Reference Code:** The LCD diagnostic module (`lcd.c`) was adapted from a tutorial by Khaled Magdy (DeepBlueEmbedded) by team member Kay Hendriksen / team.
+  - **Individual Contributions:** Harry Rogers developed the high-current MOSFET H-bridge motor driver schematics in Proteus (`schematics_proteus/`), drive routines (`MovementCode.c`), stepper actuator sequencing (`newmain.c`), and HC-SR04 sonar driver (`ultrasonic_driver.c`).
+  - **External Reference Code:** The character LCD driver (`lcd.c`) was adapted from a tutorial by Khaled Magdy (DeepBlueEmbedded).
   - Microchip device registers and peripheral headers are copyright Microchip Technology Inc. EDA schematic library components are copyright Labcenter Electronics.

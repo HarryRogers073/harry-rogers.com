@@ -1,93 +1,170 @@
 ---
-title: "VAIDAR: AI-Driven Hardware-in-the-Loop FPGA Verification"
-summary: "Python-native HIL execution engine for AMD Xilinx Artix-7 FPGA silicon with PyTorch & LLM-driven stimulus synthesis and automated failure triage."
+title: "VAIDAR: AI-Enabled Hardware-in-the-Loop FPGA Verification"
+summary: "Automated Python Hardware-in-the-Loop (HIL) verification framework for AMD Xilinx Artix-7 FPGAs, achieving 968.9 tests/sec over deterministic binary UART with Google Gemini API edge-case generation and fault diagnosis."
 date: 2026-05-20
-tags: ["FPGA", "Verilog", "Python", "HIL Testing", "Vivado", "LLMs"]
+tags: ["FPGA", "Verilog", "Python", "HIL Testing", "Vivado", "UART", "Gemini API"]
 featured: true
 status: "complete"
 repo: "https://github.com/HarryRogers073/vaidar"
 order: 1
 thumbnail: "/images/projects/vaidar/gui-testing-suite.png"
-badge: "IET Prize 2026 • Capstone"
+badge: "IET Prize 2026 • First Class 91%"
 ---
 
 ## Project Overview
 
-**VAIDAR** (**V**erification & **A**rtificial **I**ntelligence for **D**igital **A**rchitecture **R**untime) is an automated **Hardware-in-the-Loop (HIL) verification execution engine** developed as my Final Year BEng Individual Dissertation Project at the **University of Brighton**. 
+**VAIDAR** (**V**erification & **A**rtificial **I**ntelligence for **D**igital **A**rchitecture **R**untime) is an automated **Hardware-in-the-Loop (HIL) FPGA verification framework** built for my Final Year BEng Individual Project (*"SOFTWARE-TO-SILICON: An AI-Enabled Python Framework for Hardware-in-the-Loop FPGA Verification"*) at the **University of Brighton**.
 
-The project achieved a **First Class 91% (A+)** and was recognised with **The IET Prize 2026** by the Institution of Engineering and Technology.
+The project achieved **First Class 91% (A+)**, contributed to receiving **The IET Prize 2026**, and has led to two accepted technical publications: a peer-reviewed journal article in **FPGA Horizons Journal** (January 2027 issue, co-authored with Dr. Bahawodin Baha) and a technical article accepted by **Circuit Cellar Magazine** (November 2026).
 
 | Letter | Component | Engineering Role in the System |
 | :---: | :--- | :--- |
-| **V** | **Verification** | Automated HIL assertion testbench & cycle-accurate software golden model |
-| **AI** | **Artificial Intelligence** | LLM edge-case stimulus synthesis & automated failure triage |
-| **D** | **Digital** | Register-transfer level (RTL) Verilog logic & control FSM design |
-| **A** | **Architecture** | 16-bit ALU core synthesised onto AMD Xilinx Artix-7 silicon |
-| **R** | **Runtime** | Real-time 921,600 baud streaming execution engine (~1,000 tests/sec) |
+| **V** | **Verification** | Automated HIL testbench and Python mathematical golden reference model (`0xFFFF` wraparound + `NZCV` flags) |
+| **AI** | **Artificial Intelligence** | Google Gemini API integration for constrained CSV edge-case generation and single-sentence failure diagnosis |
+| **D** | **Digital** | Synthesised Verilog RTL control FSM and 100 MHz mid-bit oversampling UART receiver |
+| **A** | **Architecture** | Custom 16-bit, 18-instruction ALU with 4 internal registers on AMD Xilinx Artix-7 silicon |
+| **R** | **Runtime** | Multi-threaded Python execution engine and CustomTkinter GUI achieving 968.9 tests/sec over binary UART |
 
-Traditional FPGA verification relies heavily on manual bench testing with oscilloscopes and function generators, or slow software RTL simulation that can consume up to 70% of the hardware design lifecycle. Inspired by telemetry principles in RADAR and LiDAR systems, VAIDAR bridges physical silicon with modern software testing by wrapping high-speed serial transports in an intuitive Python architecture and integrating LLM-assisted edge-case test generation.
+Verifying FPGA logic before deployment forces engineers into a trade-off: Software-in-the-Loop (SIL) simulation is flexible but misses real physical I/O timing, electrical latency, and metastability, while manual bench testing using board slide switches and LEDs gives real silicon behaviour at an unscalable pace. According to the 2026 Siemens EDA and Wilson Research Group Functional Verification Study, functional verification consumes an average of 51% of FPGA project time, and 98% of participating FPGA projects still experience non-trivial bugs escaping into production.
+
+VAIDAR addresses this gap on a low-cost **Digilent Nexys A7** board by pairing a deterministic binary UART protocol with a Python golden-model test engine, a `watchdog` folder queue for hands-free CSV batch execution, and optional LLM assistance for generating boundary test cases and explaining failing logs.
 
 ---
 
-## Physical Testbed Setup
+## System Architecture & Physical Testbed
 
-The hardware validation platform consists of dual host workstations communicating bidirectionally with **Digilent Nexys A7 FPGA** boards over a high-speed **CP2102 USB-to-UART bridge** operating at 921,600 baud:
+The architecture splits responsibilities cleanly between the host PC (Python orchestration, CustomTkinter GUI, `watchdog` directory observer, golden reference model, and Gemini API integration) and the **AMD Xilinx Artix-7 (`XC7A100T`)** FPGA fabric running at 100 MHz.
+
+![Automated HIL Validation Framework Block Diagram](/images/projects/vaidar/hil-block-diagram.png)
+*Figure 1: End-to-end VAIDAR HIL architecture connecting the Python middleware and CSV test queue over USB-to-UART to the Verilog controller and 16-bit ALU on physical FPGA silicon.*
+
+Communication uses a fixed-length binary UART packet protocol requiring only two digital pins (`RX` and `TX`):
+- **Downstream (PC to FPGA, 5 bytes):** `Byte 0` = 8-bit opcode, `Bytes 1-2` = 16-bit Operand A (big-endian), `Bytes 3-4` = 16-bit Operand B (big-endian).
+- **Upstream (FPGA to PC, 3 bytes):** `Byte 0` = packed hardware status flags (`N`, `Z`, `C`, `V`), `Bytes 1-2` = 16-bit result.
+
+Using an external **Silicon Labs CP2102 USB-to-UART** bridge demonstrates that the testbench does not rely on an on-chip USB controller and can connect directly to bare-metal digital I/O pins. The verified 100,000-test benchmark ran at **230,400 baud** (434 FPGA clock cycles per bit, sampled at midpoint cycle 217 for noise rejection), while the parameterisable Verilog and PySerial driver also support higher configured rates such as **921,600 baud** (shown in the desktop GUI screenshot above).
 
 ![Physical Testbed Hardware Setup](/images/projects/vaidar/testbed-hardware.png)
-*Figure 1: Dual host workstations connected to physical Digilent Nexys A7 FPGA boards via high-speed USB-to-UART bridge.*
+*Figure 2: Physical bench validation setups pairing Digilent Nexys A7 Artix-7 boards with host ThinkPad workstations via onboard USB-UART (left) and an external CP2102 USB-to-UART bridge wired to RX/TX pins (right).*
 
 ---
 
-## Key Performance Metrics & Benchmarks
+## Verified Benchmarks & Bottleneck Analysis
 
-| Metric | Software Simulation | Manual Bench Testing | VAIDAR HIL Framework |
-| :--- | :--- | :--- | :--- |
-| **Max Throughput** | ~20–50 tests/sec | ~1 test/45 sec | **968.9 tests/second** |
-| **10,000 Test Run Time** | ~12–25 minutes | Prohibitive (~125 hrs) | **10.38 seconds** |
-| **Physical Accuracy** | Approximate (No Parasitics) | 100% Physical Silicon | **100% Physical Silicon** |
-| **Triage & Diagnosis** | Manual waveform inspection | Manual Multimeter/Scope | **Automated AI Analysis (Gemini)** |
+Physical benchmarking on the Digilent Nexys A7 compared a manual switch-and-LED baseline against automated batches from 10 up to 100,000 test vectors (at 230,400 baud, 5-byte TX / 3-byte RX, zero visual delay):
 
----
+| Benchmark Metric | Manual Bench Baseline (Switches & LEDs) | VAIDAR Automated HIL (230,400 Baud) |
+| :--- | :--- | :--- |
+| **Measured Throughput** | 0.022 tests/sec (~45 sec/test) | **968.9 tests/sec** (~44,040x faster) |
+| **100,000-Vector Run** | Unviable (~1,243 hours) | **103.21 seconds (100,000 / 100,000 PASS)** |
+| **1,000,000-Vector Extrapolation** | ~12,433 hours (~1.4 years) | **~17.2 minutes** |
+| **Verification Fidelity** | Physical FPGA silicon | **Physical FPGA silicon + Python golden model** |
+| **Fault Diagnosis** | Manual LED / logic inspection | **Automated timeout & Gemini single-sentence triage** |
 
-## Real-Time Python & AI Automation Suite
-
-The desktop control application (shown in the header interface overview) provides interactive FPGA connection management, test generation, and live execution logging with automated discrepancy triage.
-
----
-
-## Hardware & Software Architecture
-
-### 1. Hardware Silicon: 16-Bit Arithmetic Logic Unit (ALU)
-The Device-Under-Test (DUT) is a multi-stage 16-bit Verilog ALU synthesised onto the **AMD Xilinx Artix-7** FPGA fabric supporting 18 arithmetic, logical, and memory operations:
-
-![16-Bit ALU Hardware Schematic & Bus Routing](/images/projects/vaidar/alu-schematic.png)
-*Figure 2: Synthesised 16-bit ALU datapath and internal register bus routing.*
-
-![Verilog ALU Implementation](/images/projects/vaidar/code-verilog-alu.png)
-*Figure 3: Core Verilog RTL execution process handling 16-bit arithmetic with zero-division bypass and condition flags.*
+**Link & Latency Bottleneck Profiling:** At 230,400 baud with standard 10-bit UART framing (1 start bit, 8 data bits, 1 stop bit), transferring 8 bytes round-trip takes a theoretical minimum of ~0.347 ms (~2,880 tests/sec). Reaching **968.9 tests/sec** saturates roughly **34%** of the physical wire capacity. Because the 100 MHz FPGA executes ALU operations in under a microsecond, silicon execution time is negligible; the limiting factor is host-side Python overhead and the operating system's ~1 ms USB serial polling interval.
 
 ---
 
-### 2. Software Architecture: Closed-Loop AI Stimulus Loop
-The Python orchestrator incorporates an autonomous stimulus generation and telemetry analysis loop:
+## Hardware Architecture: 16-Bit Verilog ALU & Control FSM
 
-![AI-Driven Verification Stimulus & Telemetry Loop](/images/projects/vaidar/ai-flowchart.png)
-*Figure 4: Closed-loop AI integration workflow leveraging LLM APIs for intelligent boundary fuzzing and failure diagnosis.*
+To test the framework against non-trivial stateful logic, the Device-Under-Test (DUT) is a custom **16-bit Verilog ALU** supporting **18 instructions** (`ADD`, `SUB`, `MUL`, `DIV`, `MOD`, `SQRT`, `POW`, `AND`, `OR`, `XOR`, `NOT`, `SHL`, `SHR`, `STO`, `RCL`, `INC`, `DEC`, `NEG`), a 4-entry internal register file (`STO`/`RCL`), hardware divide-by-zero exception handling (`0xEEEE` with overflow flag), a seven-segment display controller, and status LEDs:
 
-![Python HIL Test Engine](/images/projects/vaidar/code-python-hil.png)
-*Figure 5: Python HIL engine serialising binary frames and cross-verifying physical FPGA responses against golden models.*
+![16-Bit ALU Hardware Block Diagram](/images/projects/vaidar/alu-schematic.png)
+*Figure 3: Internal FPGA block diagram showing `uart_receiver`, `top_16bit_alu` (Main Control FSM and 16-bit ALU), `uart_transmitter`, status LEDs, and multiplexed seven-segment display driver.*
+
+Excerpt from `hardware/src/sources_1/new/top_16bit_alu.v` showing the 5-byte receive state machine and arithmetic execution:
+
+```verilog
+case (current_state)
+    STATE_IDLE:      if (rx_done_flag) begin opcode_reg      <= rx_byte_data; current_state <= STATE_WAIT_A_HI; end
+    STATE_WAIT_A_HI: if (rx_done_flag) begin operand_a[15:8] <= rx_byte_data; current_state <= STATE_WAIT_A_LO; end
+    STATE_WAIT_A_LO: if (rx_done_flag) begin operand_a[7:0]  <= rx_byte_data; current_state <= STATE_WAIT_B_HI; end
+    STATE_WAIT_B_HI: if (rx_done_flag) begin operand_b[15:8] <= rx_byte_data; current_state <= STATE_WAIT_B_LO; end
+    STATE_WAIT_B_LO: if (rx_done_flag) begin operand_b[7:0]  <= rx_byte_data; current_state <= STATE_CALCULATE; end
+
+    STATE_CALCULATE: begin
+        alu_flags <= 4'b0000;
+        case (opcode_reg)
+            8'h01: begin // ADD
+                alu_result    <= add_val[15:0];
+                alu_flags[1]  <= add_val[16];
+                alu_flags[0]  <= ~(operand_a[15] ^ operand_b[15]) & (operand_a[15] ^ add_val[15]);
+                current_state <= STATE_TX_FLAGS;
+            end
+            8'h04, 8'h05, 8'h06: begin // DIV, MOD, SQRT
+                if ((opcode_reg == 8'h04 || opcode_reg == 8'h05) && operand_b == 0) begin
+                    alu_result <= 16'hEEEE; alu_flags[0] <= 1; current_state <= STATE_TX_FLAGS;
+                end else if (wait_timer < 32) begin
+                    wait_timer <= wait_timer + 1;
+                    current_state <= STATE_CALCULATE;
+                end else begin
+                    if (opcode_reg == 8'h04) alu_result <= operand_a / operand_b;
+                    else if (opcode_reg == 8'h05) alu_result <= operand_a % operand_b;
+                    else alu_result <= hardware_sqrt(operand_a);
+                    wait_timer <= 0;
+                    current_state <= STATE_TX_FLAGS;
+                end
+            end
+        endcase
+    end
+endcase
+```
 
 ---
 
-## Academic Deliverables & Attribution
+## Software Architecture & Gemini API Integration
+
+The desktop application uses a **decoupled, multi-threaded CustomTkinter architecture**: the main thread handles UI rendering and controls while background threads run serial I/O, `watchdog` directory monitoring, and API requests over thread-safe message queues so the UI never freezes during high-throughput runs.
+
+The **Google Gemini API** is integrated for two targeted engineering workflows (with optional Anthropic, OpenAI, and offline mock providers in the repository):
+1. **Constrained Edge-Case CSV Generation:** Given the rigid 18-opcode instruction schema and a natural-language prompt (for example, division boundary cases or overflow conditions), Gemini outputs raw `Operation,Operand A,Operand B` CSV vectors that are validated and queued straight onto physical silicon.
+2. **Automated Log Diagnosis:** When a hardware run fails (status flag mismatch, result mismatch, or serial communication timeout), the failure summary is sent to Gemini for a concise single-sentence root-cause diagnosis, validated against intentionally injected Verilog faults (a combinational mapping error and a missing soft-reset condition).
+
+![VAIDAR AI Test Generation and Log Analysis Workflow](/images/projects/vaidar/ai-flowchart.png)
+*Figure 4: Dual AI assistant workflows in VAIDAR for prompt-driven CSV test generation (top) and post-run failure log analysis (bottom).*
+
+Excerpt from `profiles/alu_16bit.py` handling the deterministic 5-byte command packing and 3-byte hardware response unpacking:
+
+```python
+def pack_command(self, row: dict) -> bytes:
+    cmd_str = row.get('Operation', '').lower().strip()
+    opcode = self.OPCODES.get(cmd_str, 0xFF)
+    op_a = int(row.get('Operand A', 0))
+    op_b = int(row.get('Operand B', 0))
+
+    return bytes([
+        opcode,
+        (op_a >> 8) & 0xFF, op_a & 0xFF,
+        (op_b >> 8) & 0xFF, op_b & 0xFF,
+    ])
+
+def unpack_response(self, raw_bytes: bytes):
+    if len(raw_bytes) < 3:
+        return None
+
+    flags_byte, res_hi, res_lo = raw_bytes[0], raw_bytes[1], raw_bytes[2]
+    return {
+        'result': (res_hi << 8) | res_lo,
+        'N': (flags_byte >> 3) & 1,
+        'Z': (flags_byte >> 2) & 1,
+        'C': (flags_byte >> 1) & 1,
+        'V': flags_byte & 1,
+    }
+```
+
+---
+
+## Publications, Deliverables & Attribution
 
 - **GitHub Repository:** [HarryRogers073/vaidar](https://github.com/HarryRogers073/vaidar)
-- **Author:** Harry Rogers (University of Brighton)
-- **Academic Context:** Capstone BEng Individual Dissertation Project (First Class 91%, IET Prize Winner 2026)
+- **Publications:**
+  - *FPGA Horizons Journal* (January 2027 issue): Upcoming peer-reviewed journal article on VAIDAR HIL FPGA verification, co-authored with Dr. Bahawodin Baha.
+  - *Circuit Cellar Magazine* (Accepted November 2026): *"Deterministic Software-to-Silicon HIL FPGA Verification Using Python and UART"*.
+- **Academic Context:** BEng (Hons) Final Year Individual Project, University of Brighton (First Class 91%, The IET Prize 2026)
 - **Academic Exhibition Poster:** [Download High-Resolution Vector PDF](/files/VAIDAR_Academic_Poster.pdf)
 - **Target Silicon:** Digilent Nexys A7 FPGA (AMD Xilinx Artix-7 `XC7A100T`)
-- **EDA Tools:** Xilinx Vivado Design Suite 2024.1, ModelSim-Intel FPGA
+- **EDA Tooling:** AMD Xilinx Vivado Design Suite (v2025.1.1)
 - **Attribution & Provenance:**
-  - **Custom Code & RTL:** The Python HIL test execution engine, golden reference model, CustomTkinter desktop interface, 16-bit Verilog ALU, and 7-segment display driver were authored by Harry Rogers.
-  - **Adapted Hardware:** The physical UART receiver (`uart_receiver.v`) was adapted from Russell Merrick's Nandland open-source serial receiver module with custom framing logic.
-  - **Open-Source Libraries:** Makes use of standard Python open-source libraries (`pyserial`, `customtkinter`, `matplotlib`, and official Google/Anthropic/OpenAI SDKs).
+  - **Custom Code & RTL:** The Python HIL test engine, golden reference model, CustomTkinter desktop GUI, 16-bit Verilog ALU, control FSM, and seven-segment display controller were written by Harry Rogers.
+  - **Adapted Hardware:** The physical UART receiver (`uart_receiver.v`) was adapted from Russell Merrick's open-source Nandland UART receiver with custom framing and mid-bit sampling logic.
+  - **Open-Source Libraries:** Built with `pyserial`, `customtkinter`, `watchdog`, `python-dotenv`, and the Google Gemini (`google-genai` / `google-generativeai`), Anthropic, and OpenAI SDKs.

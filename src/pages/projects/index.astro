@@ -19,11 +19,11 @@ const capabilities = [
     discipline: "FPGA & Hardware Verification",
     badge: "Silicon Validation",
     description:
-      "Physical silicon Hardware-in-the-Loop testbeds streaming automated Python stimulus into physical AMD Xilinx Artix-7 and Intel Cyclone FPGAs at 968.9 tests/second. Automated anomaly triage, timing closure, and Vivado/ModelSim verification.",
+      "Automated Python Hardware-in-the-Loop testbeds targeting physical AMD Xilinx Artix-7 FPGAs, alongside IEEE VHDL digital systems design in Quartus II and ModelSim.",
     keyOutcomes: [
-      "968.9 tests/sec physical throughput across 921,600 baud serial bridge",
-      "Automated discrepancy triage comparing physical silicon against golden reference models",
-      "RTL state machines, 16-bit ALU datapaths, and synchronous arbitration queues in Verilog & VHDL",
+      "968.9 tests/sec verified throughput (100,000 tests in 103.21 s) across a 230,400 baud binary UART link",
+      "Python golden-model verification with Google Gemini API edge-case test generation and failure diagnosis",
+      "RTL state machines, 16-bit 18-instruction Verilog ALU, and VHDL multi-floor elevator controller",
     ],
     relatedLink: "/projects/vaidar-hil-framework",
     relatedTitle: "VAIDAR HIL Framework",
@@ -43,19 +43,19 @@ const capabilities = [
   },
   {
     discipline: "Low-Level Firmware & Microprocessors",
-    badge: "Cycle-Accurate Assembly",
+    badge: "Bare-Metal PIC Assembly",
     description:
-      "Bare-metal assembly firmware targeting Microchip PIC microcontrollers. Direct hardware register manipulation, interrupt-driven peripherals, and full-duplex communication protocols.",
+      "Bare-metal MPASM assembly firmware targeting Microchip PIC16F873 and PIC16F84A microcontrollers with direct register control, edge-triggered interrupts, and hardware timers.",
     keyOutcomes: [
-      "Cycle-accurate MPASM assembly routines for PIC16F873 and PIC16F84A",
-      "Full-duplex master-slave communications bus and parallel display latching",
-      "Timer 2 register configuration and CCP1 module PWM duty modulation",
+      "RB4 Interrupt-on-Change radio-controlled (RC) pulse-width decoding using Timer0",
+      "Timer1 65.5 ms signal-loss watchdog forcing a safe PWM fail-safe state",
+      "Hardware Timer2 and CCP1 module PWM duty-cycle modulation",
     ],
     relatedLink: "/projects/pic-microcontroller-code",
     relatedTitle: "PIC Microcontroller Library",
   },
   {
-    discipline: "Telecommunications & Networking",
+    discipline: "Communications & Networking",
     badge: "Network Architecture",
     description:
       "Multi-site WAN topological design, enterprise routing architectures, wireless network infrastructure, and radio frequency sensing research.",
@@ -75,7 +75,7 @@ const capabilities = [
     keyOutcomes: [
       "Dual-channel real-time desktop oscilloscope turning external microcontrollers into lab instruments",
       "11th-order Butterworth IIR and 324th-order Hamming FIR filter synthesis with Bilinear Transformation",
-      "Dynamic 3-band audio crossover and synthesiseable RTL IP core export via HDL Coder",
+      "Audio crossover simulation in Simulink and synthesisable RTL export via MATLAB HDL Coder",
     ],
     relatedLink: "/projects/matlab-projects",
     relatedTitle: "MATLAB Engineering Suite",

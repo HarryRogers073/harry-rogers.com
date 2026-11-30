@@ -29,12 +29,12 @@
             exec: handleHelp
         },
         about: {
-            desc: 'Show Harry Rogers background, current role at Chess Dynamics, and academic honors',
+            desc: 'Show Harry Rogers background, current role at Chess Dynamics, and academic honours',
             usage: 'about (or cv)',
             exec: handleAbout
         },
         cv: {
-            desc: 'Alias for about command — display Master CV summary',
+            desc: 'Alias for about command - display CV summary',
             usage: 'cv',
             exec: handleAbout
         },
@@ -49,7 +49,7 @@
             exec: handleExperience
         },
         projects: {
-            desc: 'Show featured engineering portfolio projects (VAIDAR, Optical Test Bench, FPV Avionics)',
+            desc: 'Show featured engineering projects (VAIDAR, VHDL, MATLAB, PIC)',
             usage: 'projects [id]',
             exec: handleProjects
         },
@@ -59,7 +59,7 @@
             exec: handleEducation
         },
         awards: {
-            desc: 'Display honors and professional distinctions (The IET Prize 2026, IET Sussex Prize 2023)',
+            desc: 'Display honours and awards (The IET Prize 2026, IET Sussex Prize 2023)',
             usage: 'awards',
             exec: handleAwards
         },
@@ -492,7 +492,7 @@
 
         return `
             <div class="cmd-result">
-                <div style="color: var(--accent-amber); font-weight: 600; margin-bottom: 8px;">Honors & Professional Distinctions:</div>
+                <div style="color: var(--accent-amber); font-weight: 600; margin-bottom: 8px;">Honours & Academic Awards:</div>
                 ${listHtml}
             </div>
         `;
@@ -529,7 +529,7 @@
             </div>
         `).join('') : '';
 
-        const codeSnippet = v.codeSnippet || `# Python VAIDAR API example\nimport vaidarsys as vdr\nfpga = vdr.Target(interface="COM3")\nruntime = vdr.Runtime(target=fpga)\nruntime.start_hil_loop()`;
+        const codeSnippet = v.codeSnippet || `# VAIDAR 5-byte binary UART packet framing (profiles/alu_16bit.py)`;
 
         return `
             <div class="cmd-result">
@@ -539,7 +539,7 @@
  \ V / / _ \ | || |) | / _ \|   /
   \_/ /_/ \_\___|___/ /_/ \_\_|_|
                 </pre>
-                <div style="color: var(--accent-emerald); font-weight: 700; font-size: 1rem;">${v.name || 'VAIDAR Framework'} — ${v.fullName || 'Verification & AI for Digital Architecture Runtime'}</div>
+                <div style="color: var(--accent-emerald); font-weight: 700; font-size: 1rem;">${v.name || 'VAIDAR Framework'} | ${v.fullName || 'Verification & AI for Digital Architecture Runtime'}</div>
                 <div style="color: var(--text-muted); font-size: 0.85rem; margin-top: 2px;">${v.type} • ${v.institution}</div>
                 <p style="margin-top: 8px; color: var(--text-primary); font-size: 0.88rem; line-height: 1.45;">${v.overview}</p>
 
@@ -549,16 +549,16 @@
                 </div>
 
                 <div style="margin-top: 10px; background: var(--bg-card); padding: 8px 12px; border-radius: 6px; border: 1px solid var(--border-color);">
-                    <div style="color: var(--accent-amber); font-weight: 600;">Verification Metrics Achieved:</div>
+                    <div style="color: var(--accent-amber); font-weight: 600;">Verified Benchmarks:</div>
                     <div style="font-size: 0.88rem; margin-top: 4px;">
-                        • <strong>Logic Coverage Closure:</strong> <span style="color: var(--accent-emerald); font-weight: 700;">${v.results ? v.results.coverageClosure : '99.9%+'}</span><br/>
-                        • <strong>Runtime Efficiency:</strong> <span style="color: var(--accent-cyan); font-weight: 700;">${v.results ? v.results.runtimeReduction : '65% reduction'}</span><br/>
-                        • <strong>Academic Grade:</strong> <span style="color: var(--accent-purple); font-weight: 700;">${v.results ? v.results.grade : 'Distinction (1st Class)'}</span>
+                        • <strong>Sustained Throughput:</strong> <span style="color: var(--accent-emerald); font-weight: 700;">${v.results ? v.results.throughput : '968.9 tests/sec (100,000 tests in 103.21 s)'}</span><br/>
+                        • <strong>Speedup vs Manual:</strong> <span style="color: var(--accent-cyan); font-weight: 700;">${v.results ? v.results.speedup : '~44,040x faster than 0.022 tests/sec baseline'}</span><br/>
+                        • <strong>Grade &amp; Publications:</strong> <span style="color: var(--accent-purple); font-weight: 700;">${v.results ? v.results.grade : 'First Class 91% (A+)'}</span>
                     </div>
                 </div>
 
                 <div style="margin-top: 10px;">
-                    <div style="color: var(--accent-cyan); font-weight: 600; margin-bottom: 4px;">Quickstart Python HIL API Example:</div>
+                    <div style="color: var(--accent-cyan); font-weight: 600; margin-bottom: 4px;">Binary UART Framing Excerpt (profiles/alu_16bit.py):</div>
                     <pre style="background: #000; color: #00FF66; padding: 10px; border-radius: 6px; font-family: monospace; font-size: 0.82rem; overflow-x: auto;"><code>${escapeHtml(codeSnippet)}</code></pre>
                 </div>
 
@@ -572,7 +572,7 @@
 ██╗  ██╗██████╗ 
 ██║  ██║██╔══██╗
 ███████║██████╔╝  H A R R Y   R O G E R S
-██╔══██║██╔══██╗  Test & FPGA Verification Engineer
+██╔══██║██╔══██╗  Test Engineer | FPGA Verification
 ██║  ██║██║  ██║  IET Prize Winner 2026 | First-Class BEng
 ╚═╝  ╚═╝╚═╝  ╚═╝
         `;

@@ -2,22 +2,17 @@
  * =============================================================================
  * File:         profile.ts
  * Written by:   Harry Rogers
- * Date:         October 2026
- * Description:  Structured professional engineering profile and site metadata
+ * Date:         November 2026
+ * Description:  Verified professional engineering profile and site metadata
  * =============================================================================
- */
-
-/**
- * Single source of truth for personal/CV data used across the site.
- * Content migrated from the live Google Sites pages (Oct 2026).
  */
 
 export const profile = {
   name: 'Harry Rogers',
-  title: 'Hardware Test Engineer',
+  title: 'Test Engineer',
   tagline:
-    'Hardware test engineer at Chess Dynamics. FPGA logic and hardware verification.',
-  location: 'Sussex, UK',
+    'Test engineer at Chess Dynamics. Hardware-in-the-loop verification, protocol debugging, and FPGA digital design.',
+  location: 'Horsham, West Sussex, UK',
   email: 'harry@harry-rogers.com',
   links: {
     linkedin: 'https://www.linkedin.com/in/harryrogers073/',
@@ -30,10 +25,10 @@ export const profile = {
 };
 
 export const about = [
-  'I’m a Hardware Test Engineer at Chess Dynamics in West Sussex, verifying military-grade electro-optical tracking directors and stabilised gimbal systems for international defence programmes.',
-  'I spend a lot of my time working with FPGAs and digital logic. For my final-year project, I built an automated hardware-in-the-loop test framework to verify physical Xilinx FPGAs against golden models using Python.',
-  'I graduated from the University of Brighton with a First Class 80% degree in Electronic & Computer Engineering, and was awarded the IET Prize in 2026.',
-  'Before joining Chess, I spent a year at BAE Systems working on integration and automated testbenches for electronic systems.',
+  'I am a Test Engineer at Chess Dynamics in Horsham, West Sussex, serving as the Test team Point of Contact for the Land Integrated Portfolio Team (IPT). My day-to-day work covers hands-on testing, integration, and protocol-level fault-finding across electro-optical directors (EODs) and electronically controlled radar turntables.',
+  'Alongside hardware testing, I build practical software tools to automate engineering workflows. For my final-year project at university, I architected VAIDAR, an automated Python Hardware-in-the-Loop (HIL) verification framework for AMD Xilinx Artix-7 FPGAs that achieves 968.9 tests/sec over deterministic binary UART and integrates the Google Gemini API for edge-case test generation and failure diagnosis.',
+  'I graduated from the University of Brighton in July 2026 with First-Class Honours (80%) in BEng Electronic & Computer Engineering and was awarded The IET Prize 2026 as the department\'s most outstanding student. I am currently co-authoring an upcoming journal article for FPGA Horizons (January 2027) and have an accepted technical article with Circuit Cellar Magazine.',
+  'Prior to joining Chess Dynamics, I completed a 12-month Systems Engineering industrial placement at BAE Systems (Electronic Systems) in Rochester, verifying C++ system software against Interface Control Documents (ICDs), writing automated Python test scripts, and building custom MATLAB tooling for lab Frequency Response Analysis.',
 ];
 
 export interface ExperienceItem {
@@ -50,143 +45,130 @@ export interface ExperienceItem {
 
 export const experiences: ExperienceItem[] = [
   {
-    role: 'Hardware Test Engineer',
+    role: 'Test Engineer',
     company: 'Chess Dynamics',
     location: 'Horsham, West Sussex, UK',
-    period: 'June 2026 – Present',
+    period: 'June 2026 - Present',
     type: 'Full-Time Industry',
     badge: 'Current Role',
-    summary: 'Conducting Factory Acceptance Testing (FAT), board-level fault diagnostics, and environmental qualification on Hawkeye electro-optical directors.',
+    summary: 'Hands-on testing, system integration, and protocol-level fault isolation on electro-optical directors (EODs) and electronically controlled radar turntables, serving as Test team Point of Contact for the Land IPT.',
     responsibilities: [
-      'Execute formal Factory Acceptance Testing (FAT) on Hawkeye electro-optical directors, verifying daylight optics, thermal imagers, and laser rangefinders against military customer specifications.',
-      'Perform board-level fault diagnosis across multi-layer PCBs, slip-ring comms (RS-422, CAN, Ethernet), and video pipelines.',
-      'Conduct precision optical boresighting and laser rangefinder calibration.',
-      'Manage environmental qualification, including thermal profiling and vibration testing to military specifications.',
-      'Write FAT documentation, discrepancy logs, and standard operating procedures (SOPs).'
+      'Serve as Test team Point of Contact (POC) for the Land Integrated Portfolio Team (IPT), representing Test at weekly Configuration Control Boards (CCBs) and cross-functional engineering reviews.',
+      'Perform integration testing and protocol-level fault isolation on electro-optical directors (EODs) and electronically controlled radar turntables across UART, RS232, RS422, CAN bus, UDP over Ethernet, and SDI (BNC).',
+      'Capture and analyse network and serial traffic using Wireshark and FTDI USB-to-RS232 converters, reproducing software defects alongside software engineers and raising formal software change requests in Jira.',
+      'Built an internal Python GUI automation utility (documented in Confluence) alongside Batch and PowerShell helper scripts to streamline repetitive test and file-handling workflows.',
+      'Delivered hands-on technical training and knowledge transfer to visiting international partner engineers, and selected for RPC-L1 drone testing training.'
     ],
     skills: [
-      'Hardware Integration & Test',
-      'Electro-Optic Directors',
-      'Factory Acceptance Testing (FAT)',
-      'Optical Boresighting & Calibration',
-      'Hardware Diagnostics',
-      'Slip-Ring Comms (RS-422, CAN, Ethernet)',
-      'Video Processing Pipelines',
-      'Environmental Qualification (ESS)',
-      'Vibration Profiling'
+      'Integration & Test Engineering',
+      'Electro-Optical Directors & Radar Turntables',
+      'UART / RS232 / RS422 / CAN',
+      'UDP over Ethernet & SDI',
+      'Wireshark',
+      'Python GUI Automation',
+      'Jira & Confluence',
+      'TortoiseSVN',
+      'Configuration Control Boards (CCBs)'
     ]
   },
   {
-    role: 'Systems Engineer — Integration, Verification & Validation (IV&V) Placement',
-    company: 'BAE Systems',
+    role: 'Systems Engineering Industrial Placement',
+    company: 'BAE Systems - Electronic Systems',
     location: 'Rochester, Kent, UK',
-    period: 'June 2024 – June 2025',
+    period: 'June 2024 - June 2025',
     type: '12-Month Industrial Placement',
     badge: 'Industrial Placement',
-    summary: '12-month industrial placement working on integration and automated lab testbenches for electronic systems.',
+    summary: '12-month industrial placement gaining industrial experience with strict standards and safety-critical regulations, focusing on C++ ICD verification, automated Python rig scripts, and MATLAB lab tooling.',
     responsibilities: [
-      'Developed Python-based automated test scripts for hardware/software integration and laboratory testbenches.',
-      'Managed requirements traceability for electronic subsystems using IBM DOORS.',
-      'Verified systems using signal injection, oscilloscopes, and Simulink models, including Frequency Response Analysis.',
-      'Collaborated directly with software and systems teams to debug hardware anomalies and isolate root causes.',
-      'Delivered \'STEM in a Box\' outreach to over 400 students across Kent as a certified STEM Ambassador.'
+      'Verified predominantly C++ system software against Interface Control Documents (ICDs), reading and reviewing C++ source code alongside software engineers to resolve requirement ambiguities and implementation discrepancies.',
+      'Developed and ran automated Python and Excel-driven test scripts injecting signals into hardware/software test rigs, evaluating logged outputs against amber/red warning thresholds using existing middleware at a system-control level, LabVIEW, signal generators, and oscilloscopes.',
+      'Caught a breaking regression from a Thursday software push during Friday verification, preventing a ~72-hour automated weekend test run from failing.',
+      'Built a custom MATLAB desktop GUI during multi-week lab Frequency Response Analysis (FRA) testing to compare notch-filter parameters against historical responses and estimate closed-loop behaviour, saving ~30 minutes per analysis iteration.',
+      'Managed requirements traceability using IBM DOORS and Enterprise Architect, and delivered engineering outreach as a STEM Ambassador.'
     ],
     skills: [
-      'Python Automation',
+      'Python Test Automation',
+      'C++ Code Review & ICDs',
+      'MATLAB & Simulink',
+      'LabVIEW',
+      'Frequency Response Analysis',
       'IBM DOORS (DXL)',
       'Enterprise Architect',
-      'IV&V Lifecycle',
-      'Signal Injection',
-      'Frequency Response Analysis',
-      'Hardware Testbenches',
-      'Requirements Traceability'
+      'Visual Studio'
     ]
   },
   {
-    role: 'Co-President, Vice President & Web Architect',
+    role: 'Financial Secretary & Web Developer',
     company: 'Brighton Real Ale Society',
     location: 'University of Brighton, UK',
-    period: 'October 2025 – June 2026',
-    type: 'Executive Leadership & Development',
-    badge: 'Student Society Leadership',
-    summary: 'Elected executive leader managing society administration, financial budgeting, large-scale events, and engineering the organisation\'s official web platform.',
+    period: 'October 2025 - June 2026',
+    type: 'Past University Leadership',
+    badge: 'Past Society Role',
+    summary: 'Managed committee finances and built the society\'s web platform alongside final-year engineering studies.',
     responsibilities: [
-      'Directed executive committee operations, organised weekly events for 100+ active members, and liaised with the Brighton Students\' Union on safety and event licensing.',
-      'Architected, developed, and deployed the official society web platform using Next.js (React 19), Prisma ORM, and Supabase PostgreSQL with automated CI/CD on Vercel.',
-      'Implemented member authentication, real-time leaderboard polling, dynamic event calendars, and historical venue archives.'
+      'Managed society finances, event budgeting, and committee administration alongside Students\' Union safety and event requirements.',
+      'Built and integrated the society web platform using Next.js, Prisma ORM, Supabase PostgreSQL, and Vercel (AI-assisted development with manual review and integration).'
     ],
     skills: [
-      'Executive Leadership',
+      'Committee Finance',
       'Next.js',
-      'React',
       'TypeScript',
       'Prisma ORM',
       'PostgreSQL',
-      'Budget Management',
-      'Public Relations'
+      'Vercel'
     ]
   },
   {
-    role: 'Customer Service Assistant & Team Member',
-    company: 'bp / M&S Simply Food',
-    location: 'Sussex, UK',
-    period: 'December 2023 – June 2026',
+    role: 'Customer Service Assistant',
+    company: 'bp',
+    location: 'Brighton, UK',
+    period: 'December 2023 - June 2026',
     type: 'Part-Time Employment',
-    badge: 'Customer Operations',
-    summary: 'Delivered frontline customer service and operational support in high-volume commercial retail while maintaining full-time academic excellence in engineering.',
+    badge: 'Part-Time Role',
+    summary: 'Delivered frontline customer service and operational support in a high-volume retail environment alongside full-time engineering studies.',
     responsibilities: [
-      'Provided customer-focused service in a high-turnover retail and forecourt setting, demonstrating exceptional reliability and team coordination.',
-      'Managed stock inventory auditing, temperature tracking for fresh food compliance, and cash handling procedures.',
-      'Enforced stringent forecourt health, safety, and hazardous materials protocols.'
+      'Provided reliable customer service, stock management, and cash handling in a fast-paced forecourt and retail environment.',
+      'Maintained forecourt health, safety, and fresh food compliance procedures.'
     ],
     skills: [
       'Customer Communication',
-      'Team Collaboration',
+      'Teamwork',
       'Health & Safety Compliance',
-      'Inventory Management',
-      'Conflict Resolution'
+      'Reliability'
     ]
   },
   {
     role: 'Shift Manager',
     company: 'McDonald\'s',
     location: 'Eastleigh, Hampshire, UK',
-    period: 'August 2020 – March 2024',
+    period: '2020 - 2024',
     type: 'Operations & Team Leadership',
     badge: 'Operational Leadership',
-    summary: 'Led and coordinated operational shifts directing teams of up to 30 crew members in a high-tempo, time-critical commercial environment alongside university studies.',
+    summary: 'Managed live shift operations, throughput, and team coordination under pressure alongside college and early university studies.',
     responsibilities: [
-      'Directed front-of-house, kitchen, and drive-thru operations during peak trading hours, managing throughput and service speed under intense pressure.',
-      'Oversaw daily shift labour scheduling, station rotations, and task assignments for teams of up to 30 personnel.',
-      'Enforced rigorous compliance with food hygiene, health and safety, and food temperature auditing standards.',
-      'Managed end-of-day register balancing, safe drops, cash reconciliation, and discrepancy investigations.',
-      'Coached, onboarded, and mentored new team members, resolving customer escalations with diplomacy.'
+      'Directed front-of-house, kitchen, and drive-thru teams during peak trading hours, balancing throughput, quality, and safety under pressure.',
+      'Managed shift scheduling, station rotations, food hygiene audits, cash reconciliation, and crew onboarding.'
     ],
     skills: [
       'Team Leadership',
-      'Shift Scheduling',
-      'High-Pressure Operations',
-      'Cash Reconciliation',
-      'Customer Conflict Resolution',
-      'Quality & Hygiene Compliance'
+      'Live Operations',
+      'Scheduling',
+      'Conflict Resolution'
     ]
   },
   {
     role: 'Bicycle Courier',
     company: 'Deliveroo',
     location: 'Brighton, UK',
-    period: 'September 2023 – June 2024',
-    type: 'Independent Logistics',
-    badge: 'Urban Logistics',
-    summary: 'Managed time-critical urban delivery routes across Brighton, maintaining high reliability and navigational efficiency.',
+    period: 'September 2023 - June 2024',
+    type: 'Independent Work',
+    badge: 'Independent Logistics',
+    summary: 'Managed self-scheduled urban delivery routes across Brighton alongside university coursework.',
     responsibilities: [
-      'Executed on-demand food logistics across complex urban topography under strict delivery time windows.',
-      'Maintained professional equipment and sustained high customer satisfaction ratings through rapid, careful transport.'
+      'Completed time-sensitive urban deliveries across Brighton while maintaining equipment reliability and consistent customer service.'
     ],
     skills: [
       'Time Management',
-      'Route Optimisation',
-      'Urban Navigation',
       'Self-Motivation'
     ]
   },
@@ -194,20 +176,18 @@ export const experiences: ExperienceItem[] = [
     role: 'Volunteer Computer Refurbisher',
     company: 'Jamie\'s Computers',
     location: 'Southampton, UK',
-    period: 'May 2021 – October 2021',
-    type: 'Voluntary Engineering Support',
-    badge: 'Community Hardware Support',
-    summary: 'Volunteered in hardware diagnostics, component harvesting, and PC refurbishment for local community reuse.',
+    period: 'May 2021 - October 2021',
+    type: 'Voluntary Support',
+    badge: 'Community Support',
+    summary: 'Volunteered in PC hardware testing, refurbishment, and component reuse for local charities and low-income households.',
     responsibilities: [
-      'Disassembled, diagnosed, and repaired legacy desktop and laptop computers.',
-      'Tested RAM modules, storage drives, and power supplies to salvage reusable components for low-income households and charities.',
-      'Performed secure disk wiping and operating system installations.'
+      'Disassembled, tested, and refurbished desktop and laptop systems, checking RAM, storage drives, and power supplies for reuse.',
+      'Carried out secure disk wiping and fresh operating system installations.'
     ],
     skills: [
-      'PC Hardware Repair',
-      'Component Harvesting',
-      'Hardware Diagnostics',
-      'Secure Data Sanitisation'
+      'PC Hardware Testing',
+      'Refurbishment',
+      'OS Installation'
     ]
   }
 ];
@@ -222,49 +202,49 @@ export type Role = {
 
 export const experience: Role[] = [
   {
-    role: 'Hardware Test Engineer',
+    role: 'Test Engineer',
     company: 'Chess Dynamics',
     location: 'Horsham, West Sussex, UK',
-    period: 'June 2026 – Present',
+    period: 'June 2026 - Present',
     highlights: [
-      'Execute formal Factory Acceptance Testing (FAT) on Hawkeye electro-optical directors, verifying daylight optics, thermal imagers, and laser rangefinders.',
-      'Board-level fault diagnosis across multi-layer PCBs, slip-ring comms (RS-422, CAN, Ethernet), and video pipelines.',
-      'Conduct precision optical boresighting and laser rangefinder calibration.',
-      'Manage environmental qualification, including thermal profiling and vibration testing to military specifications.',
+      'Serve as Test team Point of Contact (POC) for the Land IPT, representing Test at weekly Configuration Control Boards (CCBs) and cross-functional engineering meetings.',
+      'Perform hands-on testing, integration, and protocol-level fault-finding on electro-optical directors (EODs) and electronically controlled radar turntables across UART, RS232, RS422, CAN bus, UDP over Ethernet, and SDI.',
+      'Reproduce and isolate software defects alongside software engineers using Wireshark and FTDI converters, tracking issues in Jira and raising formal software change requests.',
+      'Built an internal Python GUI automation utility (documented in Confluence) alongside Batch and PowerShell helper scripts to save manual test time.',
+      'Delivered hands-on technical training to visiting international partner engineers and selected for RPC-L1 drone testing training.',
     ],
   },
   {
-    role: 'Systems Engineer — Integration, Verification & Validation (IV&V) Placement',
-    company: 'BAE Systems',
+    role: 'Systems Engineering Industrial Placement',
+    company: 'BAE Systems - Electronic Systems',
     location: 'Rochester, Kent, UK',
-    period: 'June 2024 – June 2025',
+    period: 'June 2024 - June 2025',
     highlights: [
-      'Worked across the Integration, Verification & Validation (IV&V) lifecycle for electronic systems.',
-      'Developed Python-based automated test scripts for hardware/software integration and laboratory testbenches.',
-      'Managed requirements traceability for electronic subsystems using IBM DOORS.',
-      'Verified systems using signal injection, oscilloscopes, and Simulink models, including Frequency Response Analysis.',
-      'Collaborated directly with software and systems teams to debug hardware anomalies and isolate root causes.',
-      'Delivered “STEM in a Box” outreach to 400+ students across Kent as a certified STEM Ambassador.',
+      'Gained 12 months of industrial experience with strict standards and safety-critical regulations, verifying predominantly C++ software against Interface Control Documents (ICDs) and reviewing C++ source code with software engineers.',
+      'Developed automated Python and Excel-driven test scripts injecting signals into hardware/software rigs and verifying outputs using existing middleware at a system-control level, LabVIEW, signal generators, and oscilloscopes.',
+      'Caught a breaking regression from a Thursday software push during Friday verification, preventing a ~72-hour automated weekend rig run from failing.',
+      'Built a custom MATLAB desktop GUI during multi-week lab Frequency Response Analysis (FRA) testing to compare notch-filter parameters against historical responses, saving ~30 minutes per analysis iteration.',
+      'Maintained requirements traceability in IBM DOORS and Enterprise Architect, and supported STEM Ambassador outreach.',
     ],
   },
 ];
 
 export const otherWork = [
-  { role: 'Customer Service Assistant & Team Member', company: 'bp / M&S Simply Food', period: 'Dec 2023 – June 2026' },
-  { role: 'Bicycle Courier', company: 'Deliveroo', period: 'Sept 2023 – June 2024' },
-  { role: 'Shift Manager', company: 'McDonald’s', period: 'Aug 2020 – Mar 2024' },
-  { role: 'Volunteer Computer Refurbisher', company: 'Jamie’s Computers', period: 'May 2021 – Oct 2021' },
+  { role: 'Customer Service Assistant', company: 'bp (Brighton)', period: 'Dec 2023 - June 2026' },
+  { role: 'Bicycle Courier', company: 'Deliveroo', period: 'Sept 2023 - June 2024' },
+  { role: 'Shift Manager', company: 'McDonald\'s (Eastleigh)', period: '2020 - 2024' },
+  { role: 'Volunteer Computer Refurbisher', company: 'Jamie\'s Computers', period: 'May 2021 - Oct 2021' },
 ];
 
 export const education = {
   institution: 'University of Brighton',
-  degree: 'BEng (Hons) Electronic & Computer Engineering',
-  period: '2022 – 2026',
-  result: 'First Class 80%',
+  degree: 'BEng (Hons) Electronic and Computer Engineering',
+  period: '2022 - 2026',
+  result: 'First-Class Honours (80%)',
   modules: [
     { level: 'Level 6 (2025/26)', items: [
       ['Individual Project (VAIDAR, IET Prize Winner)', 91],
-      ['Communications & Network Architecture', 90],
+      ['Communications', 90],
       ['Embedded Systems 3 (MATLAB Oscilloscope)', 84],
       ['Digital Signal Processing (Audio Crossover)', 68],
       ['Product Design (Energy Storage NPD)', 62],
@@ -275,7 +255,7 @@ export const education = {
       ['Embedded Systems 2 (Autonomous Sensor Buggy)', 79],
       ['Electrical Engineering 2 (3-Phase Power & Machines)', 76],
       ['Analogue Electronics and Communications (AM Radio)', 70],
-      ['Control and Applications (92% in MATLAB Exam)', 70],
+      ['Control & Applications (92% in MATLAB Exam)', 70],
     ] },
     { level: 'Level 4 (2022/23)', items: [
       ['Analogue & Digital Electronics 1 (IET Sussex Prize)', 87],
@@ -304,26 +284,26 @@ export interface RankedModule {
 export const rankedModules: RankedModule[] = [
   {
     rank: 1,
-    name: 'Individual Project (Automated FPGA Hardware-in-the-Loop Test Framework — VAIDAR)',
+    name: 'Individual Project (VAIDAR: Automated FPGA Hardware-in-the-Loop Verification Framework)',
     level: 'Level 6 (Final Year)',
     grade: 91,
     gradeLabel: 'First Class 91% (A+)',
     specialismBadge: 'Flagship | FPGA HIL Verification',
     award: 'IET Prize Winner 2026',
-    summary: 'Built an automated hardware-in-the-loop verification framework bridging Python to a physical AMD Xilinx Artix-7 FPGA. It runs tests at ~1,000Hz over UART, checking physical silicon behaviour against golden models.',
-    tech: ['AMD Xilinx Artix-7', 'Vivado', 'Verilog HDL', 'Python', 'Google Gemini API', 'PySerial', 'HIL Testing', 'UART'],
+    summary: 'Built a multi-threaded Python HIL verification framework bridging a CustomTkinter desktop GUI to a 16-bit Verilog ALU on an AMD Xilinx Artix-7 FPGA. Verified 100,000 tests in 103.21 s (968.9 tests/sec) at 230,400 baud against a Python golden model with Gemini API edge-case generation and fault diagnosis.',
+    tech: ['AMD Xilinx Artix-7', 'Vivado', 'Verilog HDL', 'Python', 'CustomTkinter', 'PySerial', 'watchdog', 'Google Gemini API'],
     projectSlug: 'vaidar-hil-framework'
   },
   {
     rank: 2,
-    name: 'Engineering Design (Autonomous Combat Robotics & High-Current Motor Drives)',
+    name: 'Engineering Design (Combat Robotics & High-Current Motor Drives)',
     level: 'Level 5 (Second Year)',
     grade: 82,
     gradeLabel: 'First Class 82% (A+)',
-    specialismBadge: 'Robotics & High-Current Power Electronics',
+    specialismBadge: 'Robotics & Motor Drives',
     award: '2nd Place University Championship',
-    summary: 'Built a combat robot that placed 2nd in the university championship. Designed custom motor drivers and CAD chassis.',
-    tech: ['MOSFET Dual H-Bridge', 'SolidWorks CAD', 'Proteus VSM', 'Microchip PIC', 'Combat Robotics', 'High-Torque DC Motors'],
+    summary: 'Integrated dual H-bridge high-current DC motor drives with Microchip PIC microcontroller firmware and optical feedback for a combat robot that placed 2nd in the university championship.',
+    tech: ['MOSFET Dual H-Bridge', 'SolidWorks CAD', 'Proteus VSM', 'Microchip PIC', 'Embedded C (XC8)', 'DC Motor Drives'],
     projectSlug: 'robot-wars-combat-platform'
   },
   {
@@ -333,94 +313,94 @@ export const rankedModules: RankedModule[] = [
     grade: 84,
     gradeLabel: 'First Class 84% (A+)',
     specialismBadge: 'Digital RTL & FSM Architecture',
-    summary: 'Wrote VHDL to control a multi-floor elevator on an FPGA, implementing state machines and safety interlocks.',
-    tech: ['IEEE VHDL', 'Intel DE0-Nano FPGA', 'Quartus Prime', 'ModelSim', 'Finite State Machines (FSM)', 'RTL Design'],
+    summary: 'Designed, synthesised, and verified a multi-floor elevator controller in IEEE VHDL on an Intel DE0-Nano FPGA, implementing finite state machines, debounced inputs, timers, and fail-safe interlocks.',
+    tech: ['IEEE VHDL', 'Intel DE0-Nano FPGA', 'Quartus II', 'ModelSim', 'Finite State Machines (FSM)', 'RTL Design'],
     projectSlug: 'vhdl-digital-systems'
   },
   {
     rank: 4,
-    name: 'Embedded Systems 2 (Autonomous Sensor Navigation & Embedded C)',
+    name: 'Embedded Systems 2 (Autonomous Sensor Buggy & Embedded C)',
     level: 'Level 5 (Second Year)',
     grade: 79,
     gradeLabel: 'First Class 79% (A)',
-    specialismBadge: 'Autonomous Microcontroller Systems',
-    summary: 'Built an autonomous obstacle-navigating robot in C using dual PIC microcontrollers to handle sonar timing, motor steering, and sensor data.',
-    tech: ['Embedded XC8 C', 'Dual PIC Microcontrollers', 'HC-SR04 Ultrasonic Sonar', 'ADC Thermistor', 'Dual HD44780 LCDs', 'Wall-Following'],
+    specialismBadge: 'Bare-Metal Microcontroller Systems',
+    summary: 'Wrote bare-metal Embedded C (Microchip XC8) firmware across dual PIC16F873 microcontrollers for HC-SR04 ultrasonic sonar ranging, ADC thermistor sensing, and PWM motor steering.',
+    tech: ['Embedded C (XC8)', 'Dual PIC16F873', 'HC-SR04 Ultrasonic Sonar', 'ADC Thermistor', 'PWM Motor Steering'],
     projectSlug: 'autonomous-sensor-buggy'
   },
   {
     rank: 5,
-    name: 'Communications & Network Architecture (Enterprise Networks & RF Systems)',
+    name: 'Communications (Network Architecture & RF Systems)',
     level: 'Level 6 (Final Year)',
     grade: 90,
     gradeLabel: 'First Class 90% (A+)',
-    specialismBadge: 'Telecommunications & RF Systems',
-    summary: 'Simulated WAN/LAN networks with dynamic routing and VLANs in Packet Tracer. Analysed cellular frequency re-use and RF links.',
-    tech: ['Cisco Packet Tracer', 'ISO-OSI 7-Layer', 'TCP/IP', 'OSPF / RIP', 'ATM Switching', 'Cellular RF & Broadcasting'],
+    specialismBadge: 'Communications & Networks',
+    summary: 'Simulated multi-site WAN/LAN topologies with serial routing, wireless security, and IoT automation in Cisco Packet Tracer, alongside a critical evaluation of Wi-Fi RF Sensing and Channel State Information (CSI).',
+    tech: ['Cisco Packet Tracer', 'ISO-OSI 7-Layer', 'RIP Routing', 'WPA2-PSK', 'Wireshark', 'RF Sensing / CSI'],
     projectSlug: 'communications-network-architecture'
   },
   {
     rank: 6,
-    name: 'Embedded Systems 3 (Virtual Instrumentation & Real-Time Telemetry)',
+    name: 'Embedded Systems 3 (Virtual Oscilloscope & Real-Time Telemetry)',
     level: 'Level 6 (Final Year)',
     grade: 84,
     gradeLabel: 'First Class 84% (A+)',
     specialismBadge: 'Virtual Instrumentation & Telemetry',
-    summary: 'Built a MATLAB desktop app that turned a microcontroller into a live dual-channel oscilloscope, with real-time plotting and variable sampling.',
-    tech: ['MATLAB App Designer', 'Serial Protocol Telemetry', 'Real-Time Signal Plotting', 'ADC Sampling Modulation', 'Virtual Instruments'],
+    summary: 'Built a MATLAB App Designer desktop GUI communicating over serial telemetry with a physical microcontroller ADC for real-time dual-channel waveform display and FFT spectrum analysis.',
+    tech: ['MATLAB App Designer', 'Serial Telemetry', 'Real-Time Plotting', 'ADC Sampling', 'FFT Analysis'],
     projectSlug: 'matlab-projects'
   },
   {
     rank: 7,
-    name: 'Digital Signal Processing (LTI Audio Crossover & Microcontroller DSP)',
+    name: 'Digital Signal Processing (Audio Crossover & Filter Design)',
     level: 'Level 6 (Final Year)',
     grade: 68,
     gradeLabel: 'Upper Second Class 68%',
-    specialismBadge: 'Digital Signal Processing & Filter Design',
-    summary: 'Designed digital FIR and IIR crossover filters for loudspeakers in MATLAB, and wrote real-time audio filtering code for microcontrollers.',
-    tech: ['MATLAB DSP Toolbox', 'FIR & IIR Filters', 'Butterworth / Chebyshev', 'FFT Spectral Analysis', 'Microcontroller DSP'],
+    specialismBadge: 'Digital Signal Processing',
+    summary: 'Designed and compared 11th-order Butterworth IIR and 324th-order Hamming FIR audio crossover filters in MATLAB and Simulink, including fixed-point quantisation checks and HDL Coder export.',
+    tech: ['MATLAB DSP Toolbox', 'Simulink', 'FIR & IIR Filters', 'Fixed-Point Q15', 'HDL Coder'],
     projectSlug: 'matlab-projects'
   },
   {
     rank: 8,
-    name: 'Analogue Electronics and Communications (AM RF Systems & OpAmp Circuits)',
+    name: 'Analogue Electronics and Communications (AM RF Systems & Op-Amp Circuits)',
     level: 'Level 5 (Second Year)',
     grade: 70,
     gradeLabel: 'First Class 70% (A-)',
-    specialismBadge: 'Analogue RF Circuits & Communications',
-    summary: 'Built discrete analogue circuits on copper, including a working AM radio receiver, an op-amp light meter, and a 555 timer LED dimmer.',
-    tech: ['AM Radio Superhet Receiver', 'Tuned LC RF Circuits', 'LM358 Operational Amplifiers', '555/556 Timers', 'PWM Dimming', 'Veroboard']
+    specialismBadge: 'Analogue RF Circuits',
+    summary: 'Built discrete analogue circuits on veroboard, including a working AM radio receiver, an op-amp light meter, and a 555 timer LED dimmer.',
+    tech: ['AM Radio Receiver', 'Tuned LC Circuits', 'LM358 Op-Amps', '555/556 Timers', 'PWM Dimming']
   },
   {
     rank: 9,
-    name: 'Control and Applications (LTI System Modelling & Closed-Loop PID Control)',
+    name: 'Control & Applications (System Modelling & Closed-Loop PID Control)',
     level: 'Level 5 (Second Year)',
     grade: 70,
-    gradeLabel: 'First Class 70% (A-) — First Class 92% in MATLAB Exam',
-    specialismBadge: 'Closed-Loop Control & Dynamic Stability',
-    summary: 'Modelled physical motor systems and tuned closed-loop PID controllers in MATLAB, validating the response on physical hardware.',
-    tech: ['MATLAB pidTuner', 'Simulink', 'Laplace & z-Transforms', 'Bode & Nyquist Plots', 'Root Locus', 'Hardware Plant Tuning']
+    gradeLabel: 'First Class 70% (A-) | 92% in MATLAB Exam',
+    specialismBadge: 'Closed-Loop Control & Stability',
+    summary: 'Modelled physical motor systems and tuned closed-loop PID controllers in MATLAB and Simulink, validating step and frequency responses on physical hardware.',
+    tech: ['MATLAB pidTuner', 'Simulink', 'Laplace & z-Transforms', 'Bode & Nyquist Plots', 'Root Locus']
   },
   {
     rank: 10,
-    name: 'Embedded Systems 1 (Microcontroller Architectures & Bare-Metal MPASM)',
+    name: 'Embedded Systems 1 (Microcontroller Architectures & Bare-Metal PIC Assembly)',
     level: 'Level 4 (First Year)',
     grade: 79,
     gradeLabel: 'First Class 79% (A)',
-    specialismBadge: 'Low-Level Assembly & Microprocessors',
-    summary: 'Wrote bare-metal MPASM assembly for PIC microcontrollers, handling hardware timers, cycle-accurate logic, and direct I/O port control.',
-    tech: ['Microchip MPASM', 'PIC16 Architecture', 'Cycle Timing', 'Hardware Timers', 'Direct Port I/O', 'Assembly Logic'],
+    specialismBadge: 'Low-Level Assembly & Microcontrollers',
+    summary: 'Wrote bare-metal MPASM assembly for Microchip PIC microcontrollers, implementing interrupt-driven timing, hardware timers, CCP1 PWM modulation, and direct I/O port control.',
+    tech: ['Microchip PIC Assembly (MPASM)', 'PIC16F873 / PIC16F84A', 'Hardware Timers', 'Interrupts', 'CCP1 PWM'],
     projectSlug: 'pic-microcontroller-code'
   },
   {
     rank: 11,
-    name: 'Engineering Practice (Electronic CAD, PCB Design & SPICE Simulation)',
+    name: 'Engineering Practice (Electronic CAD, PCB Design & LTspice Simulation)',
     level: 'Level 4 (First Year)',
     grade: 69,
     gradeLabel: 'Upper Second Class 69%',
-    specialismBadge: 'Electronic CAD & PCB Simulation',
-    summary: 'Captured schematics and routed single-sided PCBs. Ran LTspice AC frequency sweeps and transient signal integrity simulations.',
-    tech: ['Proteus Ares PCB', 'Altium Designer', 'LTspice XVII', 'AC Frequency Sweeps', 'Transient Analysis', 'PCB Routing Rules']
+    specialismBadge: 'Electronic CAD & Simulation',
+    summary: 'Captured schematics, routed single-sided PCBs, and ran LTspice AC frequency sweeps and transient circuit simulations.',
+    tech: ['Proteus Ares PCB', 'Altium Designer', 'LTspice', 'AC Sweeps', 'Transient Simulation']
   },
   {
     rank: 12,
@@ -428,10 +408,10 @@ export const rankedModules: RankedModule[] = [
     level: 'Level 4 (First Year)',
     grade: 87,
     gradeLabel: 'First Class 87% (A+)',
-    specialismBadge: 'Fundamental Semiconductor Electronics',
+    specialismBadge: 'Semiconductor Electronics',
     award: 'Contributed to IET Sussex Prize',
-    summary: 'Studied BJT/MOSFET transistor switching, active op-amp circuits, and combinational logic. Won the IET Sussex Prize for first-year performance.',
-    tech: ['BJT & MOSFET Transistors', 'Operational Amplifiers', 'Combinational Logic', 'Karnaugh Maps', 'Laboratory Test Equipment']
+    summary: 'Studied BJT/MOSFET transistor switching, active op-amp circuits, and combinational logic. Awarded the IET Sussex Prize for first-year performance.',
+    tech: ['BJT & MOSFET Transistors', 'Op-Amps', 'Combinational Logic', 'Karnaugh Maps', 'Lab Instrumentation']
   },
   {
     rank: 13,
@@ -441,8 +421,8 @@ export const rankedModules: RankedModule[] = [
     gradeLabel: 'First Class 87% (A+)',
     specialismBadge: 'Electromagnetics & Network Analysis',
     award: 'Contributed to IET Sussex Prize',
-    summary: 'Studied foundational electrical physics, including AC phasor analysis, Thévenin equivalents, reactive impedance, and magnetic circuits.',
-    tech: ['Circuit Network Theorems', 'Thévenin/Norton Analysis', 'AC Phasor Analysis', 'Reactive Impedance', 'Magnetic Circuits']
+    summary: 'Studied foundational electrical engineering including AC phasor analysis, Thevenin/Norton equivalents, reactive impedance, and magnetic circuits.',
+    tech: ['Circuit Network Theorems', 'AC Phasor Analysis', 'Reactive Impedance', 'Magnetic Circuits']
   },
   {
     rank: 14,
@@ -450,9 +430,9 @@ export const rankedModules: RankedModule[] = [
     level: 'Level 5 (Second Year)',
     grade: 76,
     gradeLabel: 'First Class 76% (A)',
-    specialismBadge: 'Three-Phase Power & Electrical Machines',
+    specialismBadge: 'Three-Phase Power & Machines',
     summary: 'Analysed 3-phase AC power systems, transformer core saturation, induction motor torque curves, and power factor correction.',
-    tech: ['3-Phase Star/Delta Systems', 'Induction Motors', 'Power Transformers', 'Power Factor Correction', 'BS 7671 Wiring Regulations']
+    tech: ['3-Phase Star/Delta', 'Induction Motors', 'Power Transformers', 'Power Factor Correction']
   },
   {
     rank: 15,
@@ -460,9 +440,9 @@ export const rankedModules: RankedModule[] = [
     level: 'Level 4 (First Year)',
     grade: 62,
     gradeLabel: 'Upper Second Class 62%',
-    specialismBadge: 'Multistage Amplifiers & Sequential Memory',
-    summary: 'Designed multistage BJT amplifiers and analysed differential input stages alongside sequential digital logic like flip-flops and counters.',
-    tech: ['Multistage BJT Amplifiers', 'Differential Pairs', 'Frequency Response Cutoffs', 'Sequential Logic', 'Flip-Flops & Counters']
+    specialismBadge: 'Amplifiers & Sequential Logic',
+    summary: 'Designed multistage BJT amplifiers and analysed differential input stages alongside sequential digital logic including flip-flops and counters.',
+    tech: ['Multistage BJT Amplifiers', 'Differential Pairs', 'Sequential Logic', 'Flip-Flops & Counters']
   },
   {
     rank: 16,
@@ -470,9 +450,9 @@ export const rankedModules: RankedModule[] = [
     level: 'Level 4 (First Year)',
     grade: 84,
     gradeLabel: 'First Class 84% (A+)',
-    specialismBadge: 'Differential Equations & Numerical Solvers',
-    summary: 'Solved 2nd-order differential equations for RLC circuits, Laplace transforms, Fourier series, and developed numerical solvers in MATLAB.',
-    tech: ['2nd-Order Differential Equations', 'Laplace Transforms', 'Fourier Series', 'Linear Algebra & Matrices', 'MATLAB Numerical Solvers']
+    specialismBadge: 'Engineering Mathematics',
+    summary: 'Solved 2nd-order differential equations for RLC circuits, Laplace transforms, Fourier series, and numerical solvers in MATLAB.',
+    tech: ['Differential Equations', 'Laplace Transforms', 'Fourier Series', 'Linear Algebra', 'MATLAB']
   },
   {
     rank: 17,
@@ -480,9 +460,9 @@ export const rankedModules: RankedModule[] = [
     level: 'Level 6 (Final Year)',
     grade: 62,
     gradeLabel: 'Upper Second Class 62%',
-    specialismBadge: 'Product Engineering & Systems Feasibility',
-    summary: 'Acted as systems engineer in an interdisciplinary team to develop a commercial grid energy storage concept, applying NPD stage-gate methods.',
-    tech: ['New Product Development (NPD)', 'Stage-Gate Pitching', 'Techno-Economic Feasibility', 'Gantt Planning', 'Commercial Viability']
+    specialismBadge: 'Product Engineering',
+    summary: 'Worked in an interdisciplinary team to develop a grid energy storage concept, applying stage-gate product development and techno-economic feasibility analysis.',
+    tech: ['New Product Development', 'Stage-Gate Reviews', 'Feasibility Analysis', 'Gantt Planning']
   }
 ];
 
@@ -491,18 +471,31 @@ export const awards = [
   { title: 'IET Sussex Prize', org: 'The Institution of Engineering and Technology', year: '2023' },
 ];
 
+export const publications = [
+  {
+    title: 'Accelerating FPGA Verification with an AI-Enabled Python Framework',
+    venue: 'FPGA Horizons Journal (January 2027 issue)',
+    details: 'Upcoming peer-reviewed journal article on VAIDAR / HIL FPGA verification, co-authored with Dr. Bahawodin Baha.',
+  },
+  {
+    title: 'Deterministic Software-to-Silicon HIL FPGA Verification Using Python and UART',
+    venue: 'Circuit Cellar Magazine (Accepted November 2026)',
+    details: 'Technical article covering deterministic binary UART framing, 100 MHz FPGA mid-bit sampling, and Python golden-model HIL testing.',
+  },
+];
+
 export const skills: Record<string, string[]> = {
-  'FPGA & RTL': ['Verilog', 'VHDL', 'RTL development', 'FSMs', 'ALU design', 'Vivado', 'Quartus II', 'ModelSim'],
-  'Software & Scripting': ['Python', 'Embedded C', 'C++', 'MATLAB', 'DXL (DOORS)', 'JavaScript / TypeScript', 'HTML/CSS', 'Gemini API'],
-  'Hardware & IV&V': ['HIL verification', 'Electro-Optical Directors', 'Signal injection', 'Oscilloscopes', 'Logic analysers', 'JTAG', 'UART', 'I2C'],
-  'Systems Engineering': ['Requirements management', 'IBM DOORS', 'Enterprise Architect', 'Simulink', 'Git', 'CI/CD'],
+  'Languages & Software': ['Python', 'Embedded C (Microchip XC8)', 'C++ (ICD review & Arduino)', 'VHDL', 'Verilog', 'MATLAB', 'Microchip PIC Assembly', 'Batch / PowerShell', 'DXL (DOORS)', 'HTML / CSS / JavaScript'],
+  'Python & Desktop Tooling': ['PySerial', 'CustomTkinter', 'Tkinter', 'watchdog', 'Pandas', 'PyInstaller', 'pytest (introductory)', 'Google GenAI client'],
+  'Protocols & Hardware Interfaces': ['UART', 'RS232', 'RS422', 'CAN bus', 'UDP over Ethernet', 'SDI (BNC)', 'GPIO', 'ADC / DAC', 'PWM'],
+  'FPGA, Embedded & Test Tools': ['Xilinx Vivado (v2025.1.1)', 'Quartus II', 'ModelSim', 'AMD Xilinx Artix-7', 'DE0-Nano FPGA', 'MPLAB X & PICkit 3', 'Wireshark', 'LabVIEW', 'Simulink', 'Oscilloscopes & Logic Analysers'],
+  'Systems & Workflow': ['Jira', 'Confluence', 'TortoiseSVN (SVN)', 'Git (GitHub & Bitbucket)', 'IBM DOORS', 'Enterprise Architect', 'Visual Studio', 'Windows 11 & Fedora Linux'],
 };
 
 export const leadership = [
-  { role: 'Co-President, Vice President & Web Architect', org: 'Brighton Real Ale Society', period: 'Oct 2025 – June 2026' },
-  { role: 'VP Finance', org: 'University Engineering Society', period: 'Sept 2023 – June 2024' },
-  { role: 'STEM Ambassador', org: 'BAE Systems', period: 'June 2024 – June 2025' },
+  { role: 'Financial Secretary (Past)', org: 'Brighton Real Ale Society', period: 'Oct 2025 - June 2026' },
+  { role: 'Vice President of Finance (Past)', org: 'University of Brighton Engineering Society', period: '2023 - 2024' },
+  { role: 'STEM Ambassador', org: 'BAE Systems Outreach', period: 'June 2024 - June 2025' },
 ];
 
 export const interests = ['Custom PC building', 'FPV drone flying', '3D printing', 'Bouldering'];
-

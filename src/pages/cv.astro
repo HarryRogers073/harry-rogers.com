@@ -9,11 +9,11 @@
  */
 
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { profile, experience, education, skills, leadership, otherWork, rankedModules } from '../data/profile';
+import { profile, experience, education, skills, leadership, otherWork, rankedModules, publications } from '../data/profile';
 
 ---
 
-<BaseLayout title="Curriculum Vitae" description="Master Curriculum Vitae for Harry Rogers: Hardware Test Engineer, IET Prize Winner 2026.">
+<BaseLayout title="Curriculum Vitae" description="Curriculum Vitae for Harry Rogers: Test Engineer and IET Prize Winner 2026.">
   <section class="section cv-section">
     <div class="container cv-container">
       
@@ -82,7 +82,7 @@ import { profile, experience, education, skills, leadership, otherWork, rankedMo
               <div class="cv-item-header">
                 <div>
                   <h3>{job.role}</h3>
-                  <p class="company-name">{job.company} — <span class="muted">{job.location}</span></p>
+                  <p class="company-name">{job.company} | <span class="muted">{job.location}</span></p>
                 </div>
                 <span class="period-pill">{job.period}</span>
               </div>
@@ -117,7 +117,7 @@ import { profile, experience, education, skills, leadership, otherWork, rankedMo
           <div class="cv-item-header">
             <div>
               <h3>{education.degree}</h3>
-              <p class="company-name">{education.institution} — <strong class="grade-high">{education.result}</strong></p>
+              <p class="company-name">{education.institution} | <strong class="grade-high">{education.result}</strong></p>
             </div>
             <div class="header-pills">
               <span class="award-pill-sm">
@@ -208,6 +208,22 @@ import { profile, experience, education, skills, leadership, otherWork, rankedMo
         </div>
       </section>
 
+      <!-- Publications -->
+      <section class="cv-block">
+        <h2 class="cv-heading">Publications</h2>
+        <div class="card">
+          <ul class="compact-list">
+            {publications.map((pub) => (
+              <li>
+                <strong>{pub.title}</strong>
+                <span class="muted"> ({pub.venue})</span>
+                <div class="muted" style="font-size: 0.86rem; margin-top: 0.2rem;">{pub.details}</div>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
       <!-- Technical Skills Matrix -->
       <section class="cv-block">
         <h2 class="cv-heading">Technical Skills Matrix</h2>
@@ -229,12 +245,12 @@ import { profile, experience, education, skills, leadership, otherWork, rankedMo
       <section class="cv-block">
         <div class="grid grid-2">
           <div class="card">
-            <h3 class="minor-heading">Leadership &amp; Societies</h3>
+            <h3 class="minor-heading">Past University Leadership &amp; Outreach</h3>
             <ul class="compact-list">
               {leadership.map((l) => (
                 <li>
                   <strong>{l.role}</strong>
-                  <span class="muted"> — {l.org} ({l.period})</span>
+                  <span class="muted"> | {l.org} ({l.period})</span>
                 </li>
               ))}
             </ul>
@@ -246,7 +262,7 @@ import { profile, experience, education, skills, leadership, otherWork, rankedMo
               {otherWork.map((w) => (
                 <li>
                   <strong>{w.role}</strong>
-                  <span class="muted"> — {w.company} ({w.period})</span>
+                  <span class="muted"> | {w.company} ({w.period})</span>
                 </li>
               ))}
             </ul>

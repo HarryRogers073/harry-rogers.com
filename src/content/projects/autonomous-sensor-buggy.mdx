@@ -1,8 +1,8 @@
 ---
-title: "Autonomous Mobile Sensor Buggy & Dual-Display Embedded C System"
-summary: "Autonomous corridor navigation buggy powered by dual PIC16F873 microcontrollers, dual I2C LCD telemetry displays, ADC thermistor calibration, and HC-SR04 ultrasonic sonar evasion."
+title: "Autonomous Mobile Sensor Buggy & Dual-PIC Embedded C System"
+summary: "Autonomous corridor navigation buggy powered by dual Microchip PIC16F873 microcontrollers, HC-SR04 ultrasonic sonar obstacle avoidance, ADC thermistor sensing, and dual LCD status displays."
 date: 2024-05-17
-tags: ["Embedded C", "PIC Microcontroller", "Robotics", "I2C", "Sensors", "Hardware Design"]
+tags: ["Embedded C", "PIC Microcontroller", "Robotics", "ADC", "Sensors", "Hardware Design"]
 featured: true
 status: "complete"
 repo: "https://github.com/HarryRogers073/pic-microcontroller-code"
@@ -13,81 +13,58 @@ badge: "Autonomous Robotics & Sensors"
 
 ## Project Overview
 
-An autonomous, multi-tasking mobile robotics platform engineered and programmed in **bare-metal Embedded C (MPLAB XC8)** for the second-year **Embedded Systems** engineering module at the **University of Brighton** (awarded a **First Class 79% / A**).
+An autonomous mobile robotics platform built and programmed in **bare-metal Embedded C (Microchip MPLAB XC8)** for the second-year **Embedded Systems 2** module at the **University of Brighton** (First Class 79% / A).
 
-The project challenged us to design, construct, and program a fully autonomous vehicle tasked with traversing an unfamiliar corridor, dynamically detecting and navigating around obstacles, acquiring continuous environmental sensor data, displaying telemetry in real time, and navigating safely back to its departure point.
+The brief required designing, wiring, and programming an autonomous buggy capable of navigating a corridor, detecting and avoiding obstacles with ultrasonic sonar, sampling ambient temperature via an analogue thermistor, displaying live telemetry on dual LCD screens, and returning safely.
 
 ---
 
 ## Physical Hardware & Dual Microcontroller Architecture
 
-To prevent sensor acquisition and real-time motor actuation loops from blocking each other, the vehicle's electrical architecture was partitioned across **two dedicated Microchip PIC16F873 microcontrollers** communicating over a synchronised bus with **two independent I2C LCD displays**:
-
+To keep real-time motor control and ultrasonic ranging decoupled from temperature sensing and display updates, the hardware was split across **two Microchip PIC16F873 microcontrollers**, each paired with its own Hitachi HD44780 LCD module:
 
 ### Dual PIC Task Allocation
 
-- **Microcontroller 1 (Navigation & Motor Control):** Dedicated to driving the dual DC motors via differential steering arrays, pulsing the ultrasonic sonar trigger, capturing echo interrupt timings, and driving **LCD Screen 1** with live directional status (`FORWARD`, `PIVOT_LEFT`, `REVERSE_EVADE`).
-- **Microcontroller 2 (Telemetry & Environmental Sensing):** Dedicated to sampling the analogue NTC thermistor channel via internal 10-bit ADC, calculating calibrated temperature in Celsius, formatting strings, and streaming updates to **LCD Screen 2**.
+- **Microcontroller 1 (Navigation & Motor Control):** Drives the differential DC motors with PWM speed scaling, triggers the HC-SR04 ultrasonic sensor, measures returning echo timings, and updates **LCD Screen 1** with live directional status.
+- **Microcontroller 2 (Environmental Sensing & Telemetry):** Samples the analogue NTC thermistor voltage divider via the PIC's internal 10-bit ADC (`ADRESH`/`ADRESL`), computes calibrated Celsius readings, and updates **LCD Screen 2**.
 
 ---
 
 ## Circuit Schematics & Breadboard Layout
 
-The system combined analogue signal conditioning, high-current motor drive stages, and high-speed digital communications on a modular dual-rail breadboard layout:
+The build combined analogue sensor conditioning, motor drive stages, and digital logic across a dual-rail breadboard setup:
 
 ![Full Autonomous Buggy Circuit Schematic](/images/projects/autonomous-buggy/buggy-circuit-schematic.jpg)
-*Figure 1: Complete circuit schematic illustrating dual PIC16F873 wiring, crystal oscillators, I2C pull-up networks, thermistor voltage divider, and H-bridge motor connections.*
+*Figure 1: Circuit schematic showing dual PIC16F873 wiring, crystal oscillators, thermistor voltage divider, LCD connections, and H-bridge motor drive interfaces.*
 
 ![Labelled Breadboard Wiring & Microcontroller Rails](/images/projects/autonomous-buggy/buggy-breadboard-wiring.png)
-*Figure 2: Labelled physical breadboard layout showing logic isolation, pull-up resistors for SCL/SDA I2C communication, and separate ground planes for motor noise suppression.*
+*Figure 2: Labelled breadboard wiring layout showing separate power/logic rails and motor noise isolation.*
 
 ---
 
-##  Analogue Temperature Calibration & ADC
+## Analogue Temperature Sensing & Ultrasonic Obstacle Avoidance
 
-Ambient temperature was continuously monitored using an NTC thermistor arranged in a precision voltage divider circuit. The analogue potential was digitised using the PIC’s internal 10-bit Analogue-to-Digital Converter (`GO_nDONE` polling) and converted to temperature:
+Ambient temperature was monitored using an NTC thermistor voltage divider digitised through the PIC16F873's internal 10-bit ADC (`GO_nDONE` conversion polling, reading `ADRESH`/`ADRESL` and formatting Celsius output for the LCD).
 
-```c
-// ADC Acquisition and Temperature Calibration Routine
-GO_nDONE = 1;                           // Initiate ADC conversion
-while (GO_nDONE);                       // Wait for hardware conversion completion
-adc_value = (ADRESH << 8) | ADRESL;    // Combine 10-bit high and low result registers
+Obstacle detection used an **HC-SR04 ultrasonic sensor**: the microcontroller generated a trigger pulse and timed the returning echo pulse to detect nearby barriers, transitioning into a braking and pivot manoeuvre when an obstacle entered the threshold range:
 
-// Scale raw ADC reading to terminal voltage
-voltage = (float)adc_value * 6.0 / 1023.0;
-
-// Convert voltage to calibrated temperature in Celsius
-temperature = voltage / 10.0;
-return (unsigned int)temperature + 10;  // Apply offset calibration
-```
-
-The resulting floating-point value was converted into an ASCII string buffer (`itoa`) and transmitted over the I2C bus to update LCD Screen 1 with scrolling temperature telemetry.
-
----
-
-## Ultrasonic Sonar & Obstacle Evasion State Machine
-
-Obstacle detection was achieved using an **HC-SR04 ultrasonic transducer** driven by a hardware timer. The microcontroller generated a precise 10 µs trigger pulse and measured the returning echo pulse width using hardware capture interrupts.
-
-```
+```text
        [ FORWARD TRAVEL ]
                │
-      Sonar Echo < 25 cm?
+      Obstacle Detected?
          ┌─────┴─────┐
         YES          NO
          │           │
          ▼           ▼
-  [ REVERSE BRAKE ] [ MAINTAIN CRUISE ]
+  [ REVERSE BRAKE ] [ CONTINUE CRUISE ]
          │
-  [ PIVOT SCAN ]
+   [ PIVOT SCAN ]
          │
-  Clear Path Found?
+   Clear Path Found?
          │
          ▼
   [ RESUME FORWARD ]
 ```
-
-When an impending collision was detected within 25 cm, the state machine transitioned into an emergency braking and pivoting sequence, steering the vehicle away from barriers and logging the manoeuvre to the diagnostic display.
 
 ---
 
@@ -95,18 +72,18 @@ When an impending collision was detected within 25 cm, the state machine transit
 
 | Parameter | Specification |
 | :--- | :--- |
-| **Microcontrollers** | Dual Microchip PIC16F873 (20 MHz Oscillators) |
+| **Microcontrollers** | Dual Microchip PIC16F873 |
 | **Firmware Language** | Bare-metal Embedded C (MPLAB XC8 Compiler) |
-| **Display Telemetry** | Dual Hitachi HD44780 LCD Displays (I2C Bus: 100 kHz) |
-| **Obstacle Sensing** | HC-SR04 Ultrasonic Sonar (Timer Capture Ranging) |
-| **Environmental Sensing** | Analogue NTC Thermistor with 10-Bit Internal ADC |
-| **Steering Control** | Differential DC Motor Drive with PWM Speed Scaling |
-| **Project Authors** | Harry Rogers & Albie Gullis (University of Brighton) |
+| **Display Output** | Dual Hitachi HD44780 Character LCDs (using an adapted I2C backpack library) |
+| **Obstacle Sensing** | HC-SR04 Ultrasonic Sonar (Echo Pulse Timing) |
+| **Environmental Sensing** | Analogue NTC Thermistor with Internal 10-Bit ADC |
+| **Steering Control** | Differential DC Motor Drive with PWM Speed Control |
+| **Project Team** | Harry Rogers & Albie Gullis (University of Brighton) |
 
 ---
 
-## Source Code & Disclosures
+## Source Code & Attribution
 
 - **Target Hardware:** Microchip PIC16F873
 - **Toolchain:** Microchip MPLAB X IDE, MPLAB XC8 C Compiler
-- **Attribution & Academic Integrity:** Embedded C firmware routines, I2C display drivers, ADC acquisition routines, and circuit wiring designed and written by Harry Rogers and Albie Gullis for the second-year Embedded Systems project at the University of Brighton. Standard Microchip XC8 header directives and registers are copyright Microchip Technology Inc.
+- **Attribution & Academic Integrity:** Embedded C motor control, ultrasonic ranging, ADC thermistor sensing, and circuit wiring were built by Harry Rogers and Albie Gullis for Embedded Systems 2 at the University of Brighton. The character LCD backpack driver (`lcd.c`) was adapted from a tutorial by Khaled Magdy (DeepBlueEmbedded). Standard Microchip XC8 header directives and registers are copyright Microchip Technology Inc.
