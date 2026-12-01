@@ -35,7 +35,7 @@
             ],
             specialisms: [
                 "FPGA Hardware-in-the-Loop (HIL) Verification",
-                "Protocol Debugging (UART, RS232, RS422, CAN, UDP Ethernet, SDI)",
+                "Protocol Debugging (UART, RS232, CAN, UDP Ethernet, SDI)",
                 "Python Desktop & Test Automation",
                 "Verilog & VHDL Digital Logic",
                 "Systems Integration & ICD Verification"
@@ -70,7 +70,7 @@
             results: {
                 throughput: "968.9 tests/sec (100,000 / 100,000 PASS in 103.21 s at 230,400 baud)",
                 speedup: "~44,040x faster than 0.022 tests/sec manual switch-and-LED baseline (34% wire saturation)",
-                grade: "First Class 91% (A+) | FPGA Horizons (Jan 2027) & Circuit Cellar (Accepted Nov 2026)"
+                grade: "First Class 91% (A+) | Upcoming FPGA Horizons Journal Article (Jan 2027)"
             },
             codeSnippet: `def pack_command(self, row: dict) -> bytes:\n    opcode = self.OPCODES.get(row['Operation'].lower().strip(), 0xFF)\n    op_a = int(row.get('Operand A', 0))\n    op_b = int(row.get('Operand B', 0))\n    return bytes([opcode, (op_a >> 8) & 0xFF, op_a & 0xFF,\n                  (op_b >> 8) & 0xFF, op_b & 0xFF])\n\ndef unpack_response(self, raw_bytes: bytes):\n    flags, res_hi, res_lo = raw_bytes[0], raw_bytes[1], raw_bytes[2]\n    return {'result': (res_hi << 8) | res_lo,\n            'N': (flags >> 3) & 1, 'Z': (flags >> 2) & 1,\n            'C': (flags >> 1) & 1, 'V': flags & 1}`,
             link: "https://www.harry-rogers.com/projects/vaidar-hil-framework"
@@ -85,11 +85,11 @@
                 type: "Full-Time",
                 description: "Test team Point of Contact (POC) for the Land Integrated Portfolio Team (IPT), testing electro-optical directors and radar turntables.",
                 highlights: [
-                    "Land IPT Test POC: Represent the Test team at weekly Configuration Control Boards (CCBs) and cross-functional engineering meetings.",
-                    "Protocol-Level Fault Isolation: Hands-on integration and debugging on electro-optical directors (EODs) and electronically controlled radar turntables across UART, RS232, RS422, CAN bus, UDP over Ethernet, and SDI (BNC).",
-                    "Defect Reproduction & Tracking: Capture traffic in Wireshark and via FTDI converters, reproduce software defects alongside software engineers, and raise formal software change requests in Jira.",
-                    "Internal Automation Utilities: Built an internal Python GUI automation utility (documented in Confluence) plus Batch and PowerShell helper scripts to streamline repetitive test tasks.",
-                    "Training & Development: Delivered hands-on technical training to visiting international partner engineers and selected for RPC-L1 drone testing training."
+                    "Serve as Test team Point of Contact (POC) for the Land Integrated Portfolio Team (IPT), representing test status and risk in weekly project development meetings.",
+                    "Author Factory Acceptance Test (FAT) procedures and test documentation, mapping customer and system specifications to verifiable test steps.",
+                    "Perform hands-on testing, integration, and protocol-level fault-finding on electro-optical directors (EODs) and electronically controlled radar turntables across UART, RS232, CAN bus, UDP over Ethernet, and SDI (BNC).",
+                    "Capture traffic with Wireshark and FTDI converters, log defects in Jira, and help reproduce software issues with engineers.",
+                    "Built internal Python GUI tools (including a Confluence-documented utility and a battery-logging GUI built on a customer-supplied API) plus Batch and PowerShell helper scripts; delivered technical training to visiting international partner engineers."
                 ]
             },
             {
@@ -100,11 +100,11 @@
                 type: "12-Month Industrial Placement",
                 description: "12-month placement gaining industrial experience with strict standards and safety-critical regulations.",
                 highlights: [
-                    "C++ ICD Integration & Review: Verified predominantly C++ system software against Interface Control Documents (ICDs), reviewing source code alongside software engineers to resolve discrepancies.",
-                    "Automated Rig Verification: Developed Python and Excel-driven test scripts injecting signals into test rigs and verifying outputs against amber/red thresholds using existing middleware at a system-control level, LabVIEW, signal generators, and oscilloscopes.",
-                    "Regression Prevention: Caught a breaking regression from a Thursday software push during Friday verification, preventing a ~72-hour automated weekend rig run from failing.",
-                    "Custom MATLAB FRA Tooling: Built a MATLAB desktop GUI during multi-week Frequency Response Analysis (FRA) testing to compare notch-filter parameters against historical lab responses, saving ~30 minutes per analysis iteration.",
-                    "Traceability & Outreach: Used IBM DOORS and Enterprise Architect for requirements management and delivered STEM Ambassador outreach."
+                    "Integrated and verified predominantly C++ software against Interface Control Documents (ICDs), cross-referencing requirements using existing middleware at a system-control level and reviewing C++ source code with software engineers.",
+                    "Wrote and executed Python and Excel-driven test scripts injecting signals into hardware/software test rigs and checking amber/red warning logs.",
+                    "Caught a breaking regression from a Thursday software push on a Friday half-day before a ~72-hour automated weekend test run failed.",
+                    "Built a custom MATLAB desktop GUI during multi-week lab Frequency Response Analysis (FRA) testing to compare notch-filter parameters against historical results, saving ~30 minutes per comparison.",
+                    "Used IBM DOORS, Enterprise Architect, TortoiseSVN, Visual Studio, and Confluence, and supported STEM Ambassador outreach."
                 ]
             }
         ],
@@ -119,17 +119,17 @@
                 "watchdog", "Google GenAI Client", "LabVIEW", "Signal Injection Rigs", "pytest (introductory)"
             ],
             electroOptics: [
-                "Electro-Optical Directors (EODs)", "Radar Turntables", "System Integration",
-                "ICD Verification", "IBM DOORS (DXL)", "Enterprise Architect", "Configuration Control Boards (CCBs)"
+                "Electro-Optical Directors (EODs)", "Radar Turntables", "FAT Procedures",
+                "Requirements & ICD Verification", "IBM DOORS (DXL)", "Enterprise Architect", "V-Model & IV&V"
             ],
             protocols: [
-                "UART", "RS232", "RS422", "CAN Bus", "UDP over Ethernet", "SDI (BNC)",
-                "GPIO", "ADC / DAC", "PWM", "Wireshark", "Oscilloscopes", "Logic Analysers"
+                "UART", "RS232", "CAN Bus", "UDP / TCP over Ethernet", "SDI (BNC)",
+                "SPI / I2C / JTAG", "MIL-STD-1553 / ARINC 429", "GPIO / ADC / DAC / PWM", "Wireshark", "PulseView"
             ],
             software: [
-                "Python", "Embedded C (Microchip XC8)", "C++ (ICD review & Arduino)",
-                "MATLAB / Simulink", "PIC Assembly (MPASM)", "Batch / PowerShell",
-                "TortoiseSVN", "Git", "Jira", "Confluence", "Visual Studio", "Windows 11 / Fedora Linux"
+                "Python", "Embedded C (Microchip XC8)", "C++ (ICD code review & integration)",
+                "MATLAB / Simulink", "PIC Assembly (MPASM)", "TCL / Batch / PowerShell",
+                "Git", "TortoiseSVN", "Jira", "Confluence", "Visual Studio & VS Code", "Windows & Linux (basic)"
             ]
         },
 

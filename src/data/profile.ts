@@ -27,7 +27,7 @@ export const profile = {
 export const about = [
   'I am a Test Engineer at Chess Dynamics in Horsham, West Sussex, serving as the Test team Point of Contact for the Land Integrated Portfolio Team (IPT). My day-to-day work covers hands-on testing, integration, and protocol-level fault-finding across electro-optical directors (EODs) and electronically controlled radar turntables.',
   'Alongside hardware testing, I build practical software tools to automate engineering workflows. For my final-year project at university, I architected VAIDAR, an automated Python Hardware-in-the-Loop (HIL) verification framework for AMD Xilinx Artix-7 FPGAs that achieves 968.9 tests/sec over deterministic binary UART and integrates the Google Gemini API for edge-case test generation and failure diagnosis.',
-  'I graduated from the University of Brighton in July 2026 with First-Class Honours (80%) in BEng Electronic & Computer Engineering and was awarded The IET Prize 2026 as the department\'s most outstanding student. I am currently co-authoring an upcoming journal article for FPGA Horizons (January 2027) and have an accepted technical article with Circuit Cellar Magazine.',
+  'I graduated from the University of Brighton in July 2026 with First-Class Honours (80%) in BEng Electronic & Computer Engineering and was awarded The IET Prize 2026 as the department\'s most outstanding student. My final-year FPGA verification project is the subject of an upcoming peer-reviewed journal article in FPGA Horizons (January 2027 issue), co-authored with Dr. Bahawodin Baha.',
   'Prior to joining Chess Dynamics, I completed a 12-month Systems Engineering industrial placement at BAE Systems (Electronic Systems) in Rochester, verifying C++ system software against Interface Control Documents (ICDs), writing automated Python test scripts, and building custom MATLAB tooling for lab Frequency Response Analysis.',
 ];
 
@@ -53,22 +53,22 @@ export const experiences: ExperienceItem[] = [
     badge: 'Current Role',
     summary: 'Hands-on testing, system integration, and protocol-level fault isolation on electro-optical directors (EODs) and electronically controlled radar turntables, serving as Test team Point of Contact for the Land IPT.',
     responsibilities: [
-      'Serve as Test team Point of Contact (POC) for the Land Integrated Portfolio Team (IPT), representing Test at weekly Configuration Control Boards (CCBs) and cross-functional engineering reviews.',
-      'Perform integration testing and protocol-level fault isolation on electro-optical directors (EODs) and electronically controlled radar turntables across UART, RS232, RS422, CAN bus, UDP over Ethernet, and SDI (BNC).',
-      'Capture and analyse network and serial traffic using Wireshark and FTDI USB-to-RS232 converters, reproducing software defects alongside software engineers and raising formal software change requests in Jira.',
-      'Built an internal Python GUI automation utility (documented in Confluence) alongside Batch and PowerShell helper scripts to streamline repetitive test and file-handling workflows.',
-      'Delivered hands-on technical training and knowledge transfer to visiting international partner engineers, and selected for RPC-L1 drone testing training.'
+      'Serve as Test team Point of Contact (POC) for the Land Integrated Portfolio Team (IPT), representing test status and risk in weekly project development meetings.',
+      'Author Factory Acceptance Test (FAT) procedures and test documentation, performing requirements analysis to map customer and system specifications to verifiable test steps.',
+      'Perform hands-on testing, integration, and protocol-level fault-finding on electro-optical directors (EODs) and electronically controlled radar turntables across UART, RS232, CAN bus, UDP over Ethernet, and SDI (BNC) using Wireshark and FTDI USB-to-RS232 converters.',
+      'Log defects in Jira and help reproduce software issues alongside software engineers.',
+      'Built internal Python GUI tools, including a utility documented on Confluence and a battery-logging GUI built on a customer-supplied API, alongside Batch and PowerShell helper scripts for routine file handling and test tasks.',
+      'Delivered hands-on technical training and knowledge transfer to visiting international partner engineers (September 2026), and selected for RPC-L1 drone testing training.'
     ],
     skills: [
       'Integration & Test Engineering',
+      'FAT Procedures & Requirements Analysis',
       'Electro-Optical Directors & Radar Turntables',
-      'UART / RS232 / RS422 / CAN',
+      'UART / RS232 / CAN Bus',
       'UDP over Ethernet & SDI',
       'Wireshark',
-      'Python GUI Automation',
-      'Jira & Confluence',
-      'TortoiseSVN',
-      'Configuration Control Boards (CCBs)'
+      'Python GUI Tools',
+      'Jira & Confluence'
     ]
   },
   {
@@ -94,7 +94,7 @@ export const experiences: ExperienceItem[] = [
       'Frequency Response Analysis',
       'IBM DOORS (DXL)',
       'Enterprise Architect',
-      'Visual Studio'
+      'TortoiseSVN & Visual Studio'
     ]
   },
   {
@@ -207,11 +207,11 @@ export const experience: Role[] = [
     location: 'Horsham, West Sussex, UK',
     period: 'June 2026 - Present',
     highlights: [
-      'Serve as Test team Point of Contact (POC) for the Land IPT, representing Test at weekly Configuration Control Boards (CCBs) and cross-functional engineering meetings.',
-      'Perform hands-on testing, integration, and protocol-level fault-finding on electro-optical directors (EODs) and electronically controlled radar turntables across UART, RS232, RS422, CAN bus, UDP over Ethernet, and SDI.',
-      'Reproduce and isolate software defects alongside software engineers using Wireshark and FTDI converters, tracking issues in Jira and raising formal software change requests.',
-      'Built an internal Python GUI automation utility (documented in Confluence) alongside Batch and PowerShell helper scripts to save manual test time.',
-      'Delivered hands-on technical training to visiting international partner engineers and selected for RPC-L1 drone testing training.',
+      'Serve as Test team Point of Contact (POC) for the Land IPT, representing test status and risk in weekly project development meetings (hired above junior grade; passed 3-month probation in September 2026).',
+      'Author Factory Acceptance Test (FAT) procedures and test documentation, mapping customer and system specifications to verifiable test steps.',
+      'Perform hands-on testing, integration, and protocol-level fault-finding on electro-optical directors (EODs) and electronically controlled radar turntables across UART, RS232, CAN bus, UDP over Ethernet, and SDI (BNC); log defects in Jira and reproduce software issues with engineers.',
+      'Built internal Python GUI tools, including a Confluence-documented utility and a battery-logging GUI built on a customer-supplied API, alongside Batch and PowerShell helper scripts.',
+      'Delivered hands-on technical training to visiting international partner engineers (September 2026) and selected for RPC-L1 drone testing training.',
     ],
   },
   {
@@ -224,7 +224,7 @@ export const experience: Role[] = [
       'Developed automated Python and Excel-driven test scripts injecting signals into hardware/software rigs and verifying outputs using existing middleware at a system-control level, LabVIEW, signal generators, and oscilloscopes.',
       'Caught a breaking regression from a Thursday software push during Friday verification, preventing a ~72-hour automated weekend rig run from failing.',
       'Built a custom MATLAB desktop GUI during multi-week lab Frequency Response Analysis (FRA) testing to compare notch-filter parameters against historical responses, saving ~30 minutes per analysis iteration.',
-      'Maintained requirements traceability in IBM DOORS and Enterprise Architect, and supported STEM Ambassador outreach.',
+      'Used IBM DOORS, Enterprise Architect, TortoiseSVN, Visual Studio, and Confluence; supported STEM Ambassador outreach.',
     ],
   },
 ];
@@ -400,7 +400,7 @@ export const rankedModules: RankedModule[] = [
     gradeLabel: 'Upper Second Class 69%',
     specialismBadge: 'Electronic CAD & Simulation',
     summary: 'Captured schematics, routed single-sided PCBs, and ran LTspice AC frequency sweeps and transient circuit simulations.',
-    tech: ['Proteus Ares PCB', 'Altium Designer', 'LTspice', 'AC Sweeps', 'Transient Simulation']
+    tech: ['KiCad', 'Proteus Ares PCB', 'LTspice', 'AC Sweeps', 'Transient Simulation']
   },
   {
     rank: 12,
@@ -475,21 +475,16 @@ export const publications = [
   {
     title: 'Accelerating FPGA Verification with an AI-Enabled Python Framework',
     venue: 'FPGA Horizons Journal (January 2027 issue)',
-    details: 'Upcoming peer-reviewed journal article on VAIDAR / HIL FPGA verification, co-authored with Dr. Bahawodin Baha.',
-  },
-  {
-    title: 'Deterministic Software-to-Silicon HIL FPGA Verification Using Python and UART',
-    venue: 'Circuit Cellar Magazine (Accepted November 2026)',
-    details: 'Technical article covering deterministic binary UART framing, 100 MHz FPGA mid-bit sampling, and Python golden-model HIL testing.',
+    details: 'Upcoming peer-reviewed journal article on Python HIL FPGA verification, co-authored with Dr. Bahawodin Baha.',
   },
 ];
 
 export const skills: Record<string, string[]> = {
-  'Languages & Software': ['Python', 'Embedded C (Microchip XC8)', 'C++ (ICD review & Arduino)', 'VHDL', 'Verilog', 'MATLAB', 'Microchip PIC Assembly', 'Batch / PowerShell', 'DXL (DOORS)', 'HTML / CSS / JavaScript'],
-  'Python & Desktop Tooling': ['PySerial', 'CustomTkinter', 'Tkinter', 'watchdog', 'Pandas', 'PyInstaller', 'pytest (introductory)', 'Google GenAI client'],
-  'Protocols & Hardware Interfaces': ['UART', 'RS232', 'RS422', 'CAN bus', 'UDP over Ethernet', 'SDI (BNC)', 'GPIO', 'ADC / DAC', 'PWM'],
-  'FPGA, Embedded & Test Tools': ['Xilinx Vivado (v2025.1.1)', 'Quartus II', 'ModelSim', 'AMD Xilinx Artix-7', 'DE0-Nano FPGA', 'MPLAB X & PICkit 3', 'Wireshark', 'LabVIEW', 'Simulink', 'Oscilloscopes & Logic Analysers'],
-  'Systems & Workflow': ['Jira', 'Confluence', 'TortoiseSVN (SVN)', 'Git (GitHub & Bitbucket)', 'IBM DOORS', 'Enterprise Architect', 'Visual Studio', 'Windows 11 & Fedora Linux'],
+  'Languages & Data': ['Python', 'Embedded C (Microchip XC8)', 'C++ (ICD code review & integration)', 'MATLAB', 'VHDL', 'Verilog', 'TCL', 'Microchip PIC Assembly', 'Batch / PowerShell', 'DXL', 'HTML / CSS / JavaScript', 'SQL / JSON / XML'],
+  'Python & Desktop Tooling': ['CustomTkinter', 'Tkinter', 'PySerial', 'NumPy', 'Matplotlib', 'Pandas', 'PyInstaller', 'watchdog', 'pytest (basic)', 'PyQt (basic)', 'Google GenAI client'],
+  'Protocols & Hardware Interfaces': ['UART', 'RS232', 'CAN bus', 'UDP / TCP over Ethernet', 'SDI (BNC)', 'SPI / I2C / JTAG', 'MIL-STD-1553 / ARINC 429', 'GPIO / ADC / DAC / PWM', 'USB (VCP / FTDI)'],
+  'FPGA, Embedded & Lab Tools': ['Xilinx Vivado (v2025.1.1)', 'Quartus II', 'ModelSim', 'MPLAB X & PICkit 3', 'RP2040', 'KiCad & LTspice', 'Wireshark', 'PulseView Logic Analyser', 'LabVIEW & Simulink', 'Oscilloscopes & Signal Generators'],
+  'Systems & Workflow': ['Jira', 'Confluence', 'Git (GitHub & Bitbucket)', 'TortoiseSVN', 'IBM DOORS', 'Enterprise Architect', 'Visual Studio & VS Code', 'Windows & Linux (basic)'],
 };
 
 export const leadership = [

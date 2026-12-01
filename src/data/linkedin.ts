@@ -22,16 +22,16 @@ export interface LinkedInPost {
 
 export const linkedInPosts: LinkedInPost[] = [
   {
-    id: 'vaidar-publications-2026',
+    id: 'fpga-horizons-2027',
     date: '2026-11-20',
     formattedDate: 'November 2026',
     category: 'Publication',
-    title: 'Two Technical Articles Accepted on VAIDAR HIL FPGA Verification',
+    title: 'Upcoming Journal Article in FPGA Horizons (January 2027 Issue)',
     content:
-      'My final-year project on deterministic Python-to-FPGA Hardware-in-the-Loop verification has led to an upcoming peer-reviewed journal article in FPGA Horizons (January 2027 issue, co-authored with Dr. Bahawodin Baha) and an accepted technical article in Circuit Cellar Magazine.',
+      'My final-year project on deterministic Python-to-FPGA Hardware-in-the-Loop verification is being published as a peer-reviewed journal article in FPGA Horizons (January 2027 issue), co-authored with Dr. Bahawodin Baha.',
     tags: ['FPGA', 'HILVerification', 'Python', 'Verilog'],
     postUrl: '/projects/vaidar-hil-framework',
-    actionLabel: 'Read VAIDAR Case Study →',
+    actionLabel: 'Read Project Case Study →',
     isExternal: false,
   },
   {
