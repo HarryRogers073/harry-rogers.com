@@ -247,9 +247,36 @@ const apiBaseUrl =
                 id="news-text-input"
                 class="tw-compose-textarea tw-news-textarea"
                 rows="3"
-                maxlength="2000"
+                maxlength="4000"
                 placeholder="Paste a headline or short summary..."
               ></textarea>
+            </div>
+
+            <div class="tw-news-field">
+              <span class="tw-news-label">Or upload an article file (.txt, .md, .html, .pdf, .json)</span>
+              <div
+                id="news-dropzone"
+                class="tw-dropzone"
+                tabindex="0"
+                role="button"
+                aria-label="Upload an article file"
+              >
+                <input
+                  id="news-file-input"
+                  type="file"
+                  accept=".txt,.md,.html,.htm,.pdf,.json"
+                  class="tw-sr-only"
+                />
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="#1DA1F2" aria-hidden="true">
+                  <path d="M19.35 10.04A7.49 7.49 0 0 0 12 4C9.11 4 6.6 5.64 5.35 8.04A5.994 5.994 0 0 0 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96zM14 13v4h-4v-4H7l5-5 5 5h-3z" />
+                </svg>
+                <span class="tw-dropzone-text">Drop an article here or <strong>choose file</strong></span>
+                <span class="tw-dropzone-sub">PDF up to 2 MB · TXT / HTML / MD up to 500 KB</span>
+              </div>
+              <div id="news-file-chip" class="tw-file-chip" hidden>
+                <span id="news-file-name" class="tw-file-chip-name"></span>
+                <button type="button" id="news-file-clear" class="tw-file-chip-clear" aria-label="Remove attached file">×</button>
+              </div>
             </div>
 
             <div id="news-error" class="tw-alert-error" role="alert" hidden></div>
@@ -263,39 +290,39 @@ const apiBaseUrl =
           </form>
 
           <div class="tw-news-samples">
-            <div class="tw-news-samples-title">Quick Test Articles</div>
+            <div class="tw-news-samples-title">Quick Test Articles (Dec 2026)</div>
             <div class="tw-news-samples-grid" id="news-samples-list">
               <button
                 type="button"
                 class="tw-news-sample-btn"
-                data-news-text="Wolves suffer another frustrating Premier League defeat after late winner&#10;Wolverhampton Wanderers fell to another agonising Premier League defeat after conceding a stoppage-time winner despite spells of second-half pressure."
+                data-news-text="Wolves thrash Southampton 4-1 at Molineux to go top of the Championship&#10;Wolverhampton Wanderers extended their unbeaten run to 10 games with a dominant 4-1 victory over Southampton, with goals from Mateus Mané, Adam Armstrong, Fer López and a Jack Stephens own goal sending Wolves top of the table."
               >
-                <span class="tw-sample-tag">Football · Wolves</span>
-                <span class="tw-sample-headline">Wolves suffer another frustrating Premier League defeat after late winner</span>
+                <span class="tw-sample-tag">Football · Wolves (Dec 2026)</span>
+                <span class="tw-sample-headline">Wolves thrash Southampton 4-1 at Molineux to go top of the Championship</span>
               </button>
               <button
                 type="button"
                 class="tw-news-sample-btn"
-                data-news-text="New Godzilla Minus Zero trailer drops ahead of global IMAX release&#10;Toho unveils a towering new look at King Ghidorah and city-wide destruction ahead of the theatrical IMAX premiere."
+                data-news-text="Dune: Part Three and Avengers: Doomsday set for massive 18 December UK box office clash&#10;Denis Villeneuve's Dune: Part Three and Marvel's Avengers: Doomsday both open in UK cinemas on 18 December, kicking off the biggest holiday cinema showdown of 2026 alongside BFI Sight &amp; Sound's year-end film lists."
               >
-                <span class="tw-sample-tag">Cinema · IMAX</span>
-                <span class="tw-sample-headline">New Godzilla Minus Zero trailer drops ahead of global IMAX release</span>
+                <span class="tw-sample-tag">Cinema · Dec 2026</span>
+                <span class="tw-sample-headline">Dune: Part Three and Avengers: Doomsday set for massive 18 December UK box office clash</span>
               </button>
               <button
                 type="button"
                 class="tw-news-sample-btn"
-                data-news-text="Central bank announces quarterly bond yield review and corporate tax consultation&#10;Economists gather for a three-day regulatory briefing on sovereign debt liquidity ratios and municipal fiscal frameworks."
+                data-news-text="Treasury publishes 140-page consultation on municipal bond liquidity ratios for Q1 2027&#10;Regulators have opened a six-week technical review into secondary gilt market clearing rules, institutional reserve buffers, and sovereign yield curve disclosures."
               >
                 <span class="tw-sample-tag">Finance · Dry</span>
-                <span class="tw-sample-headline">Central bank announces quarterly bond yield review and corporate tax consultation</span>
+                <span class="tw-sample-headline">Treasury publishes 140-page consultation on municipal bond liquidity ratios for Q1 2027</span>
               </button>
               <button
                 type="button"
                 class="tw-news-sample-btn"
-                data-news-text="Paris Fashion Week debuts £4,500 minimalist tote bag trend for autumn&#10;Luxury houses showcased oversized neutral canvas accessories priced at £4,500 during Tuesday afternoon runway presentations."
+                data-news-text="B2B SaaS summit unveils 2027 enterprise procurement workflow benchmarks&#10;Industry executives met on Tuesday to discuss quarterly ERP migration checklists, cross-functional synergy KPIs, and supply-chain compliance dashboards."
               >
-                <span class="tw-sample-tag">Fashion · PR</span>
-                <span class="tw-sample-headline">Paris Fashion Week debuts £4,500 minimalist tote bag trend for autumn</span>
+                <span class="tw-sample-tag">Corporate · Dry</span>
+                <span class="tw-sample-headline">B2B SaaS summit unveils 2027 enterprise procurement workflow benchmarks</span>
               </button>
             </div>
           </div>
@@ -327,9 +354,15 @@ const apiBaseUrl =
       const newsForm = document.getElementById('news-form');
       const newsUrlInput = document.getElementById('news-url-input');
       const newsTextInput = document.getElementById('news-text-input');
+      const newsDropzone = document.getElementById('news-dropzone');
+      const newsFileInput = document.getElementById('news-file-input');
+      const newsFileChip = document.getElementById('news-file-chip');
+      const newsFileNameEl = document.getElementById('news-file-name');
+      const newsFileClearBtn = document.getElementById('news-file-clear');
       const newsError = document.getElementById('news-error');
       const newsSubmitBtn = document.getElementById('news-submit-btn');
       const newsSamplesList = document.getElementById('news-samples-list');
+      let selectedArticleFile = null;
 
       const loginForm = document.getElementById('login-form');
       const passwordInput = document.getElementById('password-input');
@@ -758,6 +791,57 @@ const apiBaseUrl =
         return { thread, botBody, typingEl };
       }
 
+      function attachSourcesDrawer(actionsBar, data) {
+        const sources = Array.isArray(data.sources) ? data.sources : [];
+        if (sources.length === 0) return null;
+
+        const srcBtn = document.createElement('button');
+        srcBtn.type = 'button';
+        srcBtn.className = 'tw-sources-toggle';
+        srcBtn.textContent = `${sources.length} source tweet${sources.length === 1 ? '' : 's'}`;
+        actionsBar.appendChild(srcBtn);
+
+        const sourcesDrawer = document.createElement('div');
+        sourcesDrawer.className = 'tw-sources-drawer';
+        sourcesDrawer.hidden = true;
+
+        const drawerHeader = document.createElement('div');
+        drawerHeader.className = 'tw-sources-header';
+        drawerHeader.textContent = data.grounded
+          ? 'Retrieved real tweets grounding this reply'
+          : 'Closest retrieved tweets (low topic match)';
+        sourcesDrawer.appendChild(drawerHeader);
+
+        for (const src of sources) {
+          const item = document.createElement('div');
+          item.className = 'tw-source-item';
+          const metaLine = document.createElement('div');
+          metaLine.className = 'tw-source-meta';
+          const dateStr = src.date ? String(src.date).slice(0, 10) : '';
+          metaLine.textContent = `${dateStr}${src.rep ? ` · replying to ${src.rep}` : ''}`;
+          const txtLine = document.createElement('div');
+          txtLine.className = 'tw-source-text';
+          txtLine.textContent = src.text || '';
+          item.append(metaLine, txtLine);
+          if (src.q) {
+            const qLine = document.createElement('div');
+            qLine.className = 'tw-source-quote';
+            qLine.textContent = `Quoted: "${src.q}"`;
+            item.appendChild(qLine);
+          }
+          sourcesDrawer.appendChild(item);
+        }
+
+        srcBtn.addEventListener('click', () => {
+          const nextHidden = !sourcesDrawer.hidden;
+          sourcesDrawer.hidden = nextHidden;
+          srcBtn.classList.toggle('is-open', !nextHidden);
+          if (!nextHidden) scrollToBottom();
+        });
+
+        return sourcesDrawer;
+      }
+
       function buildActionsAndSources(data) {
         const wrapper = document.createDocumentFragment();
         const actionsBar = document.createElement('div');
@@ -822,56 +906,7 @@ const apiBaseUrl =
         });
 
         actionsBar.append(replyBtn, rtBtn, likeBtn);
-
-        // Sources toggle
-        const sources = Array.isArray(data.sources) ? data.sources : [];
-        let sourcesDrawer = null;
-        if (sources.length > 0) {
-          const srcBtn = document.createElement('button');
-          srcBtn.type = 'button';
-          srcBtn.className = 'tw-sources-toggle';
-          srcBtn.textContent = `${sources.length} source tweet${sources.length === 1 ? '' : 's'}`;
-          actionsBar.appendChild(srcBtn);
-
-          sourcesDrawer = document.createElement('div');
-          sourcesDrawer.className = 'tw-sources-drawer';
-          sourcesDrawer.hidden = true;
-
-          const drawerHeader = document.createElement('div');
-          drawerHeader.className = 'tw-sources-header';
-          drawerHeader.textContent = data.grounded
-            ? 'Retrieved real tweets grounding this reply'
-            : 'Closest retrieved tweets (low topic match)';
-          sourcesDrawer.appendChild(drawerHeader);
-
-          for (const src of sources) {
-            const item = document.createElement('div');
-            item.className = 'tw-source-item';
-            const metaLine = document.createElement('div');
-            metaLine.className = 'tw-source-meta';
-            const dateStr = src.date ? String(src.date).slice(0, 10) : '';
-            metaLine.textContent = `${dateStr}${src.rep ? ` · replying to ${src.rep}` : ''}`;
-            const txtLine = document.createElement('div');
-            txtLine.className = 'tw-source-text';
-            txtLine.textContent = src.text || '';
-            item.append(metaLine, txtLine);
-            if (src.q) {
-              const qLine = document.createElement('div');
-              qLine.className = 'tw-source-quote';
-              qLine.textContent = `Quoted: "${src.q}"`;
-              item.appendChild(qLine);
-            }
-            sourcesDrawer.appendChild(item);
-          }
-
-          srcBtn.addEventListener('click', () => {
-            const nextHidden = !sourcesDrawer.hidden;
-            sourcesDrawer.hidden = nextHidden;
-            srcBtn.classList.toggle('is-open', !nextHidden);
-            if (!nextHidden) scrollToBottom();
-          });
-        }
-
+        const sourcesDrawer = attachSourcesDrawer(actionsBar, data);
         wrapper.appendChild(actionsBar);
         if (sourcesDrawer) {
           wrapper.appendChild(sourcesDrawer);
@@ -967,26 +1002,66 @@ const apiBaseUrl =
 
       function finalizeNewsReaction(card, body, typingEl, data) {
         typingEl.remove();
-        body.textContent = '';
-
         const isSkipped = data.action === 'skip';
-        const eyebrow = document.createElement('div');
-        eyebrow.className = isSkipped ? 'tw-skip-eyebrow' : 'tw-rt-eyebrow';
+
         if (isSkipped) {
-          eyebrow.textContent = "⊘ Wouldn't even read it";
-        } else {
-          eyebrow.appendChild(
-            createSvg(
-              'M23.77 15.67c-.292-.293-.767-.293-1.06 0l-2.22 2.22V7.65c0-2.068-1.683-3.75-3.75-3.75h-5.85c-.414 0-.75.336-.75.75s.336.75.75.75h5.85c1.24 0 2.25 1.01 2.25 2.25v10.24l-2.22-2.22c-.293-.293-.768-.293-1.06 0s-.294.768 0 1.06l3.5 3.5c.145.147.337.22.53.22s.383-.072.53-.22l3.5-3.5c.294-.292.294-.767 0-1.06zm-10.66 3.28H7.26c-1.24 0-2.25-1.01-2.25-2.25V6.46l2.22 2.22c.148.147.34.22.532.22s.384-.073.53-.22c.293-.293.293-.768 0-1.06l-3.5-3.5c-.293-.294-.768-.294-1.06 0l-3.5 3.5c-.294.292-.294.767 0 1.06s.767.293 1.06 0l2.22-2.22V16.7c0 2.068 1.683 3.75 3.75 3.75h5.85c.414 0 .75-.336.75-.75s-.337-.75-.75-.75z',
-              14,
-              14,
-              '#17BF63'
-            )
-          );
-          const rtText = document.createElement('span');
-          rtText.textContent = `${botMeta?.profile?.displayName || 'TimmoBot'} Quote-Retweeted`;
-          eyebrow.appendChild(rtText);
+          card.textContent = '';
+          card.className = 'tw-card tw-thread-card tw-skipped-card';
+
+          const headerRow = document.createElement('div');
+          headerRow.className = 'tw-skipped-header';
+
+          const leftBadge = document.createElement('span');
+          leftBadge.className = 'tw-skipped-pill';
+          leftBadge.textContent = "⊘ Didn't bother tweeting this";
+
+          const rightTag = document.createElement('span');
+          rightTag.className = 'tw-skipped-tag';
+          rightTag.textContent = 'Too lazy · ignored';
+
+          headerRow.append(leftBadge, rightTag);
+
+          const aside = document.createElement('div');
+          aside.className = 'tw-lazy-aside';
+          aside.appendChild(createBotAvatar(28));
+
+          const asideText = document.createElement('div');
+          asideText.className = 'tw-lazy-aside-text';
+          const nameStrong = document.createElement('strong');
+          nameStrong.textContent = `${botMeta?.profile?.displayName || 'TimmoBot'}: `;
+          const commentSpan = document.createElement('span');
+          commentSpan.textContent = data.comment || 'why would i even read this';
+          asideText.append(nameStrong, commentSpan);
+          aside.appendChild(asideText);
+
+          const quoteCard = buildArticleQuoteCard(data.article, true);
+
+          const footerBar = document.createElement('div');
+          footerBar.className = 'tw-skipped-footer';
+          const sourcesDrawer = attachSourcesDrawer(footerBar, { ...data, grounded: false });
+
+          card.append(headerRow, aside, quoteCard, footerBar);
+          if (sourcesDrawer) {
+            card.appendChild(sourcesDrawer);
+          }
+          scrollToBottom();
+          return;
         }
+
+        body.textContent = '';
+        const eyebrow = document.createElement('div');
+        eyebrow.className = 'tw-rt-eyebrow';
+        eyebrow.appendChild(
+          createSvg(
+            'M23.77 15.67c-.292-.293-.767-.293-1.06 0l-2.22 2.22V7.65c0-2.068-1.683-3.75-3.75-3.75h-5.85c-.414 0-.75.336-.75.75s.336.75.75.75h5.85c1.24 0 2.25 1.01 2.25 2.25v10.24l-2.22-2.22c-.293-.293-.768-.293-1.06 0s-.294.768 0 1.06l3.5 3.5c.145.147.337.22.53.22s.383-.072.53-.22l3.5-3.5c.294-.292.294-.767 0-1.06zm-10.66 3.28H7.26c-1.24 0-2.25-1.01-2.25-2.25V6.46l2.22 2.22c.148.147.34.22.532.22s.384-.073.53-.22c.293-.293.293-.768 0-1.06l-3.5-3.5c-.293-.294-.768-.294-1.06 0l-3.5 3.5c-.294.292-.294.767 0 1.06s.767.293 1.06 0l2.22-2.22V16.7c0 2.068 1.683 3.75 3.75 3.75h5.85c.414 0 .75-.336.75-.75s-.337-.75-.75-.75z',
+            14,
+            14,
+            '#17BF63'
+          )
+        );
+        const rtText = document.createElement('span');
+        rtText.textContent = `${botMeta?.profile?.displayName || 'TimmoBot'} Quote-Retweeted`;
+        eyebrow.appendChild(rtText);
         card.insertBefore(eyebrow, card.firstChild);
 
         const header = document.createElement('div');
@@ -1009,15 +1084,68 @@ const apiBaseUrl =
         commentP.className = 'tw-tweet-text';
         commentP.textContent = data.comment || '';
 
-        const quoteCard = buildArticleQuoteCard(data.article, isSkipped);
-        body.append(header, commentP, quoteCard, buildActionsAndSources({ ...data, grounded: !isSkipped }));
+        const quoteCard = buildArticleQuoteCard(data.article, false);
+        body.append(header, commentP, quoteCard, buildActionsAndSources({ ...data, grounded: true }));
         scrollToBottom();
       }
 
-      async function sendNewsArticle({ url = '', text = '' }) {
+      function clearSelectedFile() {
+        selectedArticleFile = null;
+        newsFileInput.value = '';
+        newsFileChip.hidden = true;
+        newsFileNameEl.textContent = '';
+      }
+
+      function attachSelectedFile(file) {
+        if (!file) return;
+        showNewsError('');
+        const name = file.name || 'article';
+        const lower = name.toLowerCase();
+        const isPdf = lower.endsWith('.pdf') || file.type === 'application/pdf';
+        const isHtml = lower.endsWith('.html') || lower.endsWith('.htm') || file.type === 'text/html';
+        const isText =
+          lower.endsWith('.txt') ||
+          lower.endsWith('.md') ||
+          lower.endsWith('.json') ||
+          file.type.startsWith('text/');
+
+        if (!isPdf && !isHtml && !isText) {
+          showNewsError('Unsupported file type. Please upload .txt, .md, .html, .pdf, or .json.');
+          return;
+        }
+
+        const maxBytes = isPdf ? 2 * 1024 * 1024 : 500 * 1024;
+        if (file.size > maxBytes) {
+          showNewsError(
+            isPdf ? 'PDF must be 2 MB or smaller.' : 'Text/HTML article file must be 500 KB or smaller.'
+          );
+          return;
+        }
+
+        selectedArticleFile = file;
+        const kb = Math.max(1, Math.round(file.size / 1024));
+        newsFileNameEl.textContent = `${name} (${kb} KB)`;
+        newsFileChip.hidden = false;
+      }
+
+      function readFileAsBase64(file) {
+        return new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => {
+            const res = String(reader.result || '');
+            const idx = res.indexOf(',');
+            resolve(idx !== -1 ? res.slice(idx + 1) : res);
+          };
+          reader.onerror = () => reject(new Error('Could not read uploaded file.'));
+          reader.readAsDataURL(file);
+        });
+      }
+
+      async function sendNewsArticle({ url = '', text = '', html = '', pdfBase64 = '', fileName = '' }) {
         const cleanUrl = url.trim();
         const cleanText = text.trim();
-        if ((!cleanUrl && !cleanText) || isSending || !sessionToken) return;
+        const cleanHtml = html.trim();
+        if ((!cleanUrl && !cleanText && !cleanHtml && !pdfBase64) || isSending || !sessionToken) return;
 
         isSending = true;
         showTimelineError('');
@@ -1026,7 +1154,8 @@ const apiBaseUrl =
         newsSubmitBtn.textContent = 'Reading...';
         setActiveView('home');
 
-        const { card, body, typingEl } = buildNewsLoadingCard(cleanUrl || cleanText);
+        const labelText = fileName || cleanUrl || cleanText || 'Uploaded Article';
+        const { card, body, typingEl } = buildNewsLoadingCard(labelText);
 
         try {
           const res = await fetch(`${API_BASE}/api/quote-news`, {
@@ -1038,6 +1167,9 @@ const apiBaseUrl =
             body: JSON.stringify({
               ...(cleanUrl ? { url: cleanUrl } : {}),
               ...(cleanText ? { text: cleanText } : {}),
+              ...(cleanHtml ? { html: cleanHtml } : {}),
+              ...(pdfBase64 ? { pdfBase64 } : {}),
+              ...(fileName ? { fileName } : {}),
             }),
           });
 
@@ -1054,7 +1186,10 @@ const apiBaseUrl =
 
           newsUrlInput.value = '';
           newsTextInput.value = '';
-          history.push({ role: 'model', text: payload.comment || '' });
+          clearSelectedFile();
+          if (payload.posted !== false) {
+            history.push({ role: 'model', text: payload.comment || '' });
+          }
           finalizeNewsReaction(card, body, typingEl, payload);
         } catch (err) {
           card.remove();
@@ -1144,12 +1279,59 @@ const apiBaseUrl =
         triggerTrendPrompt(pick);
       });
 
-      newsForm.addEventListener('submit', (e) => {
+      newsDropzone.addEventListener('click', () => newsFileInput.click());
+      newsDropzone.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          newsFileInput.click();
+        }
+      });
+      newsDropzone.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        newsDropzone.classList.add('is-dragover');
+      });
+      newsDropzone.addEventListener('dragleave', () => {
+        newsDropzone.classList.remove('is-dragover');
+      });
+      newsDropzone.addEventListener('drop', (e) => {
+        e.preventDefault();
+        newsDropzone.classList.remove('is-dragover');
+        const file = e.dataTransfer?.files?.[0];
+        if (file) attachSelectedFile(file);
+      });
+      newsFileInput.addEventListener('change', () => {
+        const file = newsFileInput.files?.[0];
+        if (file) attachSelectedFile(file);
+      });
+      newsFileClearBtn.addEventListener('click', clearSelectedFile);
+
+      newsForm.addEventListener('submit', async (e) => {
         e.preventDefault();
         const url = newsUrlInput.value.trim();
         const text = newsTextInput.value.trim();
+
+        if (selectedArticleFile) {
+          const file = selectedArticleFile;
+          const lower = (file.name || '').toLowerCase();
+          try {
+            if (lower.endsWith('.pdf') || file.type === 'application/pdf') {
+              const pdfBase64 = await readFileAsBase64(file);
+              await sendNewsArticle({ pdfBase64, fileName: file.name });
+            } else if (lower.endsWith('.html') || lower.endsWith('.htm') || file.type === 'text/html') {
+              const htmlContent = (await file.text()).slice(0, 150 * 1024);
+              await sendNewsArticle({ html: htmlContent, fileName: file.name });
+            } else {
+              const rawFileText = (await file.text()).slice(0, 4000);
+              await sendNewsArticle({ text: rawFileText, fileName: file.name });
+            }
+          } catch (err) {
+            showNewsError(err instanceof Error ? err.message : 'Unable to read uploaded file.');
+          }
+          return;
+        }
+
         if (!url && !text) {
-          showNewsError('Please enter a news URL or paste a headline.');
+          showNewsError('Please upload a file, enter a news URL, or paste a headline.');
           return;
         }
         sendNewsArticle({ url, text });
@@ -1981,6 +2163,126 @@ const apiBaseUrl =
     -webkit-line-clamp: 2;
     -webkit-box-orient: vertical;
     overflow: hidden;
+  }
+
+  /* File Upload Dropzone */
+  .tw-dropzone {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.28rem;
+    padding: 0.95rem 1rem;
+    border: 2px dashed #a4d9f9;
+    border-radius: 8px;
+    background: #f5fafe;
+    cursor: pointer;
+    text-align: center;
+    transition: border-color 0.15s ease, background-color 0.15s ease;
+  }
+
+  .tw-dropzone:hover,
+  .tw-dropzone.is-dragover {
+    border-color: #1da1f2;
+    background: #e8f5fd;
+  }
+
+  .tw-dropzone-text {
+    font-size: 0.85rem;
+    color: #14171a;
+  }
+
+  .tw-dropzone-text strong {
+    color: #1da1f2;
+  }
+
+  .tw-dropzone-sub {
+    font-size: 0.74rem;
+    color: #657786;
+  }
+
+  .tw-file-chip {
+    display: inline-flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    align-self: flex-start;
+    background: #e8f5fd;
+    border: 1px solid #bde3fa;
+    border-radius: 9999px;
+    padding: 0.25rem 0.7rem;
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: #14171a;
+  }
+
+  .tw-file-chip-clear {
+    background: transparent;
+    -webkit-appearance: none;
+    appearance: none;
+    border: none;
+    font-size: 1rem;
+    line-height: 1;
+    color: #657786;
+    cursor: pointer;
+    padding: 0 0.15rem;
+  }
+
+  .tw-file-chip-clear:hover {
+    color: #e0245e;
+  }
+
+  /* Lazy "Didn't bother tweeting" Card */
+  .tw-skipped-card {
+    background: #f8fafc;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .tw-skipped-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+  }
+
+  .tw-skipped-pill {
+    font-size: 0.76rem;
+    font-weight: 800;
+    color: #657786;
+  }
+
+  .tw-skipped-tag {
+    font-size: 0.7rem;
+    font-weight: 700;
+    color: #657786;
+    background: #e6ecf0;
+    border-radius: 9999px;
+    padding: 0.14rem 0.5rem;
+  }
+
+  .tw-lazy-aside {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    padding: 0.5rem 0.7rem;
+    background: #ffffff;
+    border: 1px solid #e1e8ed;
+    border-radius: 8px;
+  }
+
+  .tw-lazy-aside-text {
+    font-size: 0.88rem;
+    line-height: 1.35;
+    color: #14171a;
+  }
+
+  .tw-skipped-footer {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
   }
 
   /* Timeline & Sticky Bottom Compose Box */
