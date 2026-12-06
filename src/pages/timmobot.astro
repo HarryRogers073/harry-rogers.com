@@ -365,8 +365,14 @@ const apiBaseUrl =
           <div class="tw-trends-page-header">
             <div>
               <h1 class="tw-trends-page-title">Photos &amp; Media</h1>
-              <p class="tw-trends-page-sub" id="photos-sub-label">Real photos scraped from Timmø's account · Tap any photo to inspect or ask about it</p>
+              <p class="tw-trends-page-sub" id="photos-sub-label">Curated photos, Betsy &amp; reaction memes scraped from Timmø's account</p>
             </div>
+          </div>
+          <div id="photos-filter-bar" class="tw-photos-filters" hidden>
+            <button type="button" class="tw-filter-pill is-active" data-filter="all">All</button>
+            <button type="button" class="tw-filter-pill" data-filter="betsy">Betsy 🐶</button>
+            <button type="button" class="tw-filter-pill" data-filter="meme">Memes</button>
+            <button type="button" class="tw-filter-pill" data-filter="photo">Photos</button>
           </div>
           <div id="photos-status" class="tw-subpage-status" hidden>Loading scraped photos...</div>
           <div id="photos-gallery-grid" class="tw-photos-grid"></div>
@@ -440,6 +446,7 @@ const apiBaseUrl =
       const sidebarPhotosGrid = document.getElementById('sidebar-photos-grid');
 
       const photosStatusEl = document.getElementById('photos-status');
+      const photosFilterBar = document.getElementById('photos-filter-bar');
       const photosGalleryGrid = document.getElementById('photos-gallery-grid');
       const statsStatusEl = document.getElementById('stats-status');
       const statsContentEl = document.getElementById('stats-content');
@@ -502,8 +509,10 @@ const apiBaseUrl =
       let threads = [];
       let activeThreadId = null;
       let threadSeq = 1;
+      let usedMediaKeys = [];
       let isSending = false;
       let activeView = 'home';
+      let activePhotosFilter = 'all';
       let mediaListCache = null;
       let statsCache = null;
       let activeLightboxItem = null;
@@ -693,6 +702,8 @@ const apiBaseUrl =
         botMeta = null;
         threads = [];
         activeThreadId = null;
+        usedMediaKeys = [];
+        activePhotosFilter = 'all';
         updateComposeModeBar();
         mediaListCache = null;
         statsCache = null;
@@ -1267,10 +1278,13 @@ const apiBaseUrl =
       function finalizeBotReply(botBody, typingEl, data, threadId = null) {
         typingEl.remove();
 
-        const replyP = document.createElement('p');
-        replyP.className = 'tw-tweet-text';
-        replyP.textContent = data.reply || '';
-        botBody.appendChild(replyP);
+        const replyText = String(data.reply || '').trim();
+        if (replyText) {
+          const replyP = document.createElement('p');
+          replyP.className = 'tw-tweet-text';
+          replyP.textContent = replyText;
+          botBody.appendChild(replyP);
+        }
 
         if (data.attachedMedia?.key && sessionToken) {
           const mediaCard = document.createElement('button');
@@ -1282,8 +1296,10 @@ const apiBaseUrl =
           img.loading = 'lazy';
           const footer = document.createElement('span');
           footer.className = 'tw-reply-media-footer';
+          const cat = data.attachedMedia.category;
+          const catLabel = cat === 'betsy' ? 'Betsy 🐶' : cat === 'meme' ? 'Meme' : 'From real posts';
           const datePart = data.attachedMedia.date ? ` · ${String(data.attachedMedia.date).slice(0, 10)}` : '';
-          footer.textContent = `From real posts${datePart}`;
+          footer.textContent = `${catLabel}${datePart}`;
           mediaCard.append(img, footer);
           mediaCard.addEventListener('click', () => openLightbox(data.attachedMedia));
           botBody.appendChild(mediaCard);
@@ -1619,6 +1635,7 @@ const apiBaseUrl =
               mode,
               history: requestHistory,
               ...(pageContext.length > 0 ? { pageContext } : {}),
+              ...(usedMediaKeys.length > 0 ? { usedMediaKeys: usedMediaKeys.slice(-25) } : {}),
             }),
           });
 
@@ -1641,8 +1658,16 @@ const apiBaseUrl =
           if (turnUi.isNewThreadCard) {
             threads.push(turnUi.threadObj);
           }
+          if (payload.attachedMedia?.key && !usedMediaKeys.includes(payload.attachedMedia.key)) {
+            usedMediaKeys.push(payload.attachedMedia.key);
+          }
+          const recordedReply =
+            String(payload.reply || '').trim() ||
+            (payload.attachedMedia
+              ? `[replied with ${payload.attachedMedia.category || 'photo'}: ${payload.attachedMedia.desc || payload.attachedMedia.caption || 'photo'}]`
+              : '');
           turnUi.threadObj.turns.push({ role: 'user', text: clean });
-          turnUi.threadObj.turns.push({ role: 'model', text: payload.reply || '' });
+          turnUi.threadObj.turns.push({ role: 'model', text: recordedReply });
           setActiveThread(turnUi.threadObj.id);
           finalizeBotReply(turnUi.botBody, turnUi.typingEl, payload, turnUi.threadObj.id);
         } catch (err) {
@@ -1692,10 +1717,41 @@ const apiBaseUrl =
       }
 
       function renderPhotosGallery(data) {
-        const items = Array.isArray(data?.items) ? data.items : [];
+        const allItems = Array.isArray(data?.items) ? data.items : [];
         photosGalleryGrid.textContent = '';
-        if (items.length === 0) {
+        if (allItems.length === 0) {
+          photosFilterBar.hidden = true;
           photosStatusEl.textContent = 'No scraped photos found in index yet.';
+          photosStatusEl.hidden = false;
+          return;
+        }
+
+        const counts = {
+          all: allItems.length,
+          betsy: allItems.filter((i) => i.category === 'betsy').length,
+          meme: allItems.filter((i) => i.category === 'meme').length,
+          photo: allItems.filter((i) => (i.category || 'photo') === 'photo').length,
+        };
+        const labelMap = {
+          all: `All (${counts.all})`,
+          betsy: `Betsy 🐶 (${counts.betsy})`,
+          meme: `Memes (${counts.meme})`,
+          photo: `Photos (${counts.photo})`,
+        };
+        photosFilterBar.hidden = false;
+        photosFilterBar.querySelectorAll('.tw-filter-pill').forEach((btn) => {
+          const f = btn.getAttribute('data-filter') || 'all';
+          btn.textContent = labelMap[f] || f;
+          btn.classList.toggle('is-active', f === activePhotosFilter);
+        });
+
+        const items =
+          activePhotosFilter === 'all'
+            ? allItems
+            : allItems.filter((i) => (i.category || 'photo') === activePhotosFilter);
+
+        if (items.length === 0) {
+          photosStatusEl.textContent = 'No photos in this category yet.';
           photosStatusEl.hidden = false;
           return;
         }
@@ -1715,7 +1771,9 @@ const apiBaseUrl =
           meta.className = 'tw-photo-tile-meta';
           const dateEl = document.createElement('span');
           dateEl.className = 'tw-photo-tile-date';
-          dateEl.textContent = item.date ? String(item.date).slice(0, 10) : '';
+          const tagSuffix =
+            item.category === 'betsy' ? ' · Betsy 🐶' : item.category === 'meme' ? ' · Meme' : '';
+          dateEl.textContent = `${item.date ? String(item.date).slice(0, 10) : ''}${tagSuffix}`;
           const capEl = document.createElement('span');
           capEl.className = 'tw-photo-tile-cap';
           capEl.textContent = item.text || item.desc || 'Photo post';
@@ -1980,6 +2038,12 @@ const apiBaseUrl =
       tabStats.addEventListener('click', () => setActiveView('stats'));
       viewAllTrendsBtn.addEventListener('click', () => setActiveView('trends'));
       viewAllPhotosBtn.addEventListener('click', () => setActiveView('photos'));
+      photosFilterBar.addEventListener('click', (e) => {
+        const btn = e.target instanceof Element ? e.target.closest('.tw-filter-pill') : null;
+        if (!btn) return;
+        activePhotosFilter = btn.getAttribute('data-filter') || 'all';
+        if (mediaListCache) renderPhotosGallery(mediaListCache);
+      });
       lightboxCloseBtn.addEventListener('click', closeLightbox);
       mediaLightbox.addEventListener('click', (e) => {
         if (e.target === mediaLightbox) closeLightbox();
@@ -2135,6 +2199,7 @@ const apiBaseUrl =
       clearThreadBtn.addEventListener('click', () => {
         threads = [];
         activeThreadId = null;
+        usedMediaKeys = [];
         tweetFeed.textContent = '';
         showTimelineError('');
         updateComposeModeBar();
@@ -3559,6 +3624,36 @@ const apiBaseUrl =
     color: #657786;
   }
 
+  .tw-photos-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    padding: 0.75rem 1.25rem 0;
+  }
+
+  .tw-filter-pill {
+    padding: 0.28rem 0.75rem;
+    border-radius: 9999px;
+    border: 1px solid #d7e0e6;
+    background: #ffffff;
+    color: #657786;
+    font-family: inherit;
+    font-size: 0.78rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .tw-filter-pill:hover {
+    border-color: #1da1f2;
+    color: #1da1f2;
+  }
+
+  .tw-filter-pill.is-active {
+    background: #1da1f2;
+    border-color: #1da1f2;
+    color: #ffffff;
+  }
+
   .tw-photos-grid {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -4112,7 +4207,37 @@ const apiBaseUrl =
       grid-template-columns: 1fr;
     }
 
-    .tw-photos-grid {
+    .tw-photos-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    padding: 0.75rem 1.25rem 0;
+  }
+
+  .tw-filter-pill {
+    padding: 0.28rem 0.75rem;
+    border-radius: 9999px;
+    border: 1px solid #d7e0e6;
+    background: #ffffff;
+    color: #657786;
+    font-family: inherit;
+    font-size: 0.78rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .tw-filter-pill:hover {
+    border-color: #1da1f2;
+    color: #1da1f2;
+  }
+
+  .tw-filter-pill.is-active {
+    background: #1da1f2;
+    border-color: #1da1f2;
+    color: #ffffff;
+  }
+
+  .tw-photos-grid {
       grid-template-columns: repeat(2, minmax(0, 1fr));
       padding: 0.75rem;
       gap: 0.5rem;
