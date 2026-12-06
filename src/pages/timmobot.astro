@@ -43,6 +43,19 @@ const apiBaseUrl =
               </svg>
               <span>News</span>
             </button>
+            <button type="button" id="tab-photos" class="tw-nav-tab" data-view="photos">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true">
+                <path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H5V5h14v14zm-5.04-6.71l-2.75 3.54-1.96-2.36L6.5 17h11l-3.54-4.71z" />
+              </svg>
+              <span>Photos</span>
+              <span id="photos-count-badge" class="tw-nav-badge" hidden>0</span>
+            </button>
+            <button type="button" id="tab-stats" class="tw-nav-tab" data-view="stats">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true">
+                <path d="M5 9.2h3V19H5zM10.6 5h2.8v14h-2.8zm5.6 8H19v6h-2.8z" />
+              </svg>
+              <span>Stats</span>
+            </button>
           </nav>
         </div>
 
@@ -95,15 +108,20 @@ const apiBaseUrl =
       <aside class="tw-sidebar">
         <!-- Profile Card -->
         <section class="tw-card tw-profile-card" aria-label="Profile">
-          <div class="tw-profile-banner"></div>
+          <div class="tw-profile-banner" id="profile-banner">
+            <span class="tw-banner-ai-pill" title="AI simulation of real posts">✦ AI Simulation</span>
+          </div>
           <div class="tw-profile-body">
             <div class="tw-profile-avatar-row">
-              <div class="tw-avatar-ring" aria-hidden="true">
-                <svg viewBox="0 0 64 64" width="66" height="66">
-                  <circle cx="32" cy="32" r="32" fill="#1DA1F2" />
-                  <circle cx="32" cy="32" r="29" fill="none" stroke="rgba(255,255,255,0.28)" stroke-width="1.5" />
-                  <text x="32" y="42" text-anchor="middle" fill="#FFFFFF" font-size="30" font-weight="800" font-family="system-ui, -apple-system, sans-serif">T</text>
-                </svg>
+              <div class="tw-avatar-ring" id="profile-avatar-ring" aria-hidden="true">
+                <div class="tw-avatar-inner" id="profile-avatar-slot">
+                  <svg viewBox="0 0 64 64" width="66" height="66">
+                    <circle cx="32" cy="32" r="32" fill="#1DA1F2" />
+                    <circle cx="32" cy="32" r="29" fill="none" stroke="rgba(255,255,255,0.28)" stroke-width="1.5" />
+                    <text x="32" y="42" text-anchor="middle" fill="#FFFFFF" font-size="30" font-weight="800" font-family="system-ui, -apple-system, sans-serif">T</text>
+                  </svg>
+                </div>
+                <span class="tw-ai-avatar-badge">AI</span>
               </div>
               <span class="tw-indexed-pill" id="indexed-pill">0 tweets indexed</span>
             </div>
@@ -111,14 +129,13 @@ const apiBaseUrl =
             <div class="tw-profile-names">
               <div class="tw-name-line">
                 <span class="tw-display-name" id="profile-display-name">TimmoBot</span>
-                <svg class="tw-verified-badge" viewBox="0 0 24 24" width="17" height="17" fill="#1DA1F2" aria-label="Verified">
-                  <path d="M22.5 12.5c0-1.58-.875-2.95-2.148-3.6.154-.435.238-.905.238-1.4 0-2.21-1.71-3.998-3.818-3.998-.47 0-.92.084-1.336.25C14.818 2.415 13.51 1.5 12 1.5s-2.816.917-3.437 2.25c-.415-.165-.866-.25-1.336-.25-2.11 0-3.818 1.79-3.818 4 0 .494.083.964.237 1.4-1.272.65-2.147 2.018-2.147 3.6 0 1.495.782 2.798 1.942 3.486-.02.17-.032.34-.032.514 0 2.21 1.708 4 3.818 4 .47 0 .92-.086 1.335-.25.62 1.334 1.926 2.25 3.437 2.25 1.512 0 2.818-.916 3.437-2.25.415.163.865.248 1.336.248 2.11 0 3.818-1.79 3.818-4 0-.174-.012-.344-.033-.513 1.158-.687 1.943-1.99 1.943-3.484zm-6.616-3.334l-4.334 6.5c-.145.217-.382.334-.625.334-.143 0-.288-.04-.416-.126l-.115-.094-2.415-2.415c-.293-.293-.293-.768 0-1.06s.768-.294 1.06 0l1.77 1.767 3.825-5.74c.23-.345.696-.436 1.04-.207.346.23.44.696.21 1.04z" />
-                </svg>
+                <span class="tw-ai-pill" title="AI bot grounded in scraped posts">AI BOT</span>
               </div>
               <div class="tw-handle" id="profile-handle">@timmobot</div>
             </div>
 
             <p class="tw-bio" id="profile-bio"></p>
+            <p class="tw-ai-disclaimer">AI bot · trained on real posts, not the real account</p>
 
             <div class="tw-meta-details">
               <span class="tw-meta-item" id="profile-location-wrap" hidden>
@@ -150,6 +167,15 @@ const apiBaseUrl =
               </div>
             </div>
           </div>
+        </section>
+
+        <!-- Desktop Sidebar Photos Preview Card -->
+        <section class="tw-card tw-media-sidebar-card" id="sidebar-photos-card" aria-label="Photos preview" hidden>
+          <div class="tw-trends-header">
+            <h2 class="tw-trends-title" id="sidebar-photos-title">Photos &amp; media</h2>
+            <button type="button" id="view-all-photos-btn" class="tw-trends-more-btn">View all →</button>
+          </div>
+          <div class="tw-media-mini-grid" id="sidebar-photos-grid"></div>
         </section>
 
         <!-- Desktop Sidebar Trends Preview Card -->
@@ -328,7 +354,53 @@ const apiBaseUrl =
           </div>
         </div>
       </section>
+
+      <!-- Dedicated Scraped Photos Gallery Subpage -->
+      <section class="tw-photos-page" id="photos-view" aria-label="Photos subpage" hidden>
+        <div class="tw-card tw-trends-page-card">
+          <div class="tw-trends-page-header">
+            <div>
+              <h1 class="tw-trends-page-title">Photos &amp; Media</h1>
+              <p class="tw-trends-page-sub" id="photos-sub-label">Real photos scraped from Timmø's account · Tap any photo to inspect or ask about it</p>
+            </div>
+          </div>
+          <div id="photos-status" class="tw-subpage-status" hidden>Loading scraped photos...</div>
+          <div id="photos-gallery-grid" class="tw-photos-grid"></div>
+        </div>
+      </section>
+
+      <!-- Dedicated Stats Subpage -->
+      <section class="tw-stats-page" id="stats-view" aria-label="Stats subpage" hidden>
+        <div class="tw-card tw-trends-page-card">
+          <div class="tw-trends-page-header">
+            <div>
+              <h1 class="tw-trends-page-title">TimmoBot Stats &amp; AI Age</h1>
+              <p class="tw-trends-page-sub" id="stats-sub-label">Activity breakdown, peak tweeting year, and how old Timmo the AI is</p>
+            </div>
+          </div>
+          <div id="stats-status" class="tw-subpage-status" hidden>Loading corpus stats...</div>
+          <div id="stats-content" class="tw-stats-content"></div>
+        </div>
+      </section>
     </main>
+
+    <!-- Photo Lightbox Modal -->
+    <div id="media-lightbox" class="tw-lightbox" role="dialog" aria-modal="true" aria-label="Photo details" hidden>
+      <div class="tw-lightbox-card">
+        <button type="button" id="lightbox-close-btn" class="tw-lightbox-close" aria-label="Close photo">×</button>
+        <div class="tw-lightbox-img-wrap">
+          <img id="lightbox-img" src="" alt="" class="tw-lightbox-img" />
+        </div>
+        <div class="tw-lightbox-body">
+          <div id="lightbox-date" class="tw-lightbox-date"></div>
+          <p id="lightbox-caption" class="tw-lightbox-caption"></p>
+          <p id="lightbox-desc" class="tw-lightbox-desc" hidden></p>
+          <div class="tw-lightbox-actions">
+            <button type="button" id="lightbox-ask-btn" class="tw-pill-btn tw-pill-btn-primary">Ask TimmoBot about this</button>
+          </div>
+        </div>
+      </div>
+    </div>
   </div>
 
   <script is:inline define:vars={{ apiBaseUrl }}>
@@ -341,15 +413,40 @@ const apiBaseUrl =
       const homeTimeline = document.getElementById('home-timeline');
       const trendsView = document.getElementById('trends-view');
       const newsView = document.getElementById('news-view');
+      const photosView = document.getElementById('photos-view');
+      const statsView = document.getElementById('stats-view');
       const navBrandGuest = document.getElementById('nav-brand-guest');
       const navTabs = document.getElementById('nav-tabs');
       const navActions = document.getElementById('nav-session-actions');
       const tabHome = document.getElementById('tab-home');
       const tabTrends = document.getElementById('tab-trends');
       const tabNews = document.getElementById('tab-news');
+      const tabPhotos = document.getElementById('tab-photos');
+      const tabStats = document.getElementById('tab-stats');
       const trendsCountBadge = document.getElementById('trends-count-badge');
+      const photosCountBadge = document.getElementById('photos-count-badge');
       const viewAllTrendsBtn = document.getElementById('view-all-trends-btn');
+      const viewAllPhotosBtn = document.getElementById('view-all-photos-btn');
       const surpriseTrendBtn = document.getElementById('surprise-trend-btn');
+
+      const profileBannerEl = document.getElementById('profile-banner');
+      const profileAvatarSlot = document.getElementById('profile-avatar-slot');
+      const sidebarPhotosCard = document.getElementById('sidebar-photos-card');
+      const sidebarPhotosTitle = document.getElementById('sidebar-photos-title');
+      const sidebarPhotosGrid = document.getElementById('sidebar-photos-grid');
+
+      const photosStatusEl = document.getElementById('photos-status');
+      const photosGalleryGrid = document.getElementById('photos-gallery-grid');
+      const statsStatusEl = document.getElementById('stats-status');
+      const statsContentEl = document.getElementById('stats-content');
+
+      const mediaLightbox = document.getElementById('media-lightbox');
+      const lightboxCloseBtn = document.getElementById('lightbox-close-btn');
+      const lightboxImg = document.getElementById('lightbox-img');
+      const lightboxDate = document.getElementById('lightbox-date');
+      const lightboxCaption = document.getElementById('lightbox-caption');
+      const lightboxDesc = document.getElementById('lightbox-desc');
+      const lightboxAskBtn = document.getElementById('lightbox-ask-btn');
 
       const newsForm = document.getElementById('news-form');
       const newsUrlInput = document.getElementById('news-url-input');
@@ -398,6 +495,45 @@ const apiBaseUrl =
       let history = [];
       let isSending = false;
       let activeView = 'home';
+      let mediaListCache = null;
+      let statsCache = null;
+      let activeLightboxItem = null;
+
+      function getMediaUrl(key) {
+        if (!key || !sessionToken) return '';
+        return `${API_BASE}/api/media/${encodeURIComponent(key)}?token=${encodeURIComponent(sessionToken)}`;
+      }
+
+      function createAiTag(label = 'AI') {
+        const span = document.createElement('span');
+        span.className = 'tw-ai-tag';
+        span.title = 'AI-generated reply grounded in real posts';
+        span.textContent = label;
+        return span;
+      }
+
+      function openLightbox(item) {
+        if (!item?.key || !sessionToken) return;
+        activeLightboxItem = item;
+        lightboxImg.src = getMediaUrl(item.key);
+        lightboxImg.alt = item.desc || item.caption || 'Scraped photo';
+        lightboxDate.textContent = item.date ? String(item.date).slice(0, 10) : '';
+        lightboxCaption.textContent = item.caption || item.text || '';
+        if (item.desc) {
+          lightboxDesc.textContent = `Visual note: ${item.desc}`;
+          lightboxDesc.hidden = false;
+        } else {
+          lightboxDesc.textContent = '';
+          lightboxDesc.hidden = true;
+        }
+        mediaLightbox.hidden = false;
+      }
+
+      function closeLightbox() {
+        mediaLightbox.hidden = true;
+        lightboxImg.src = '';
+        activeLightboxItem = null;
+      }
 
       function scrollToBottom() {
         requestAnimationFrame(() => {
@@ -405,27 +541,46 @@ const apiBaseUrl =
         });
       }
 
+      function resolveHashView() {
+        if (window.location.hash === '#trends') return 'trends';
+        if (window.location.hash === '#news') return 'news';
+        if (window.location.hash === '#photos') return 'photos';
+        if (window.location.hash === '#stats') return 'stats';
+        return 'home';
+      }
+
       function setActiveView(view, updateHash = true) {
-        activeView = view === 'trends' ? 'trends' : (view === 'news' ? 'news' : 'home');
+        const allowed = ['home', 'trends', 'news', 'photos', 'stats'];
+        activeView = allowed.includes(view) ? view : 'home';
         tabHome.classList.toggle('is-active', activeView === 'home');
         tabTrends.classList.toggle('is-active', activeView === 'trends');
         tabNews.classList.toggle('is-active', activeView === 'news');
+        tabPhotos.classList.toggle('is-active', activeView === 'photos');
+        tabStats.classList.toggle('is-active', activeView === 'stats');
+
         homeTimeline.hidden = activeView !== 'home';
         trendsView.hidden = activeView !== 'trends';
         newsView.hidden = activeView !== 'news';
+        photosView.hidden = activeView !== 'photos';
+        statsView.hidden = activeView !== 'stats';
 
         if (updateHash) {
-          const targetHash =
-            activeView === 'trends' ? '#trends' : (activeView === 'news' ? '#news' : '#home');
+          const targetHash = `#${activeView}`;
           if (window.location.hash !== targetHash) {
             window.history.pushState(null, '', targetHash);
           }
         }
 
-        if (activeView === 'trends' || activeView === 'news') {
-          window.scrollTo({ top: 0, behavior: 'smooth' });
-        } else {
+        if (activeView === 'photos') {
+          loadPhotosGallery();
+        } else if (activeView === 'stats') {
+          loadStatsPage();
+        }
+
+        if (activeView === 'home') {
           scrollToBottom();
+        } else {
+          window.scrollTo({ top: 0, behavior: 'smooth' });
         }
       }
 
@@ -471,10 +626,7 @@ const apiBaseUrl =
         showNewsError('');
         hydrateMeta(meta);
         renderEmptyPinnedIfNeeded();
-        const initialView =
-          window.location.hash === '#trends'
-            ? 'trends'
-            : (window.location.hash === '#news' ? 'news' : 'home');
+        const initialView = resolveHashView();
         setActiveView(initialView, false);
         if (initialView === 'home' && window.innerWidth > 820) {
           tweetInput.focus();
@@ -485,11 +637,20 @@ const apiBaseUrl =
         sessionToken = '';
         botMeta = null;
         history = [];
+        mediaListCache = null;
+        statsCache = null;
+        closeLightbox();
         sessionStorage.removeItem(TOKEN_KEY);
         tweetFeed.textContent = '';
         trendsListEl.textContent = '';
         trendsFullListEl.textContent = '';
+        sidebarPhotosGrid.textContent = '';
+        photosGalleryGrid.textContent = '';
+        statsContentEl.textContent = '';
+        sidebarPhotosCard.hidden = true;
         trendsCountBadge.hidden = true;
+        photosCountBadge.hidden = true;
+        profileBannerEl.style.backgroundImage = '';
         chatView.hidden = true;
         navTabs.hidden = true;
         navActions.hidden = true;
@@ -595,6 +756,61 @@ const apiBaseUrl =
         });
 
         surpriseTrendBtn.disabled = prompts.length === 0;
+
+        // PFP & Banner (password-gated via sessionToken)
+        if (meta.hasBanner && sessionToken) {
+          profileBannerEl.style.backgroundImage = `url("${getMediaUrl('banner')}")`;
+          profileBannerEl.style.backgroundSize = 'cover';
+          profileBannerEl.style.backgroundPosition = 'center';
+        } else {
+          profileBannerEl.style.backgroundImage = '';
+        }
+
+        profileAvatarSlot.textContent = '';
+        if (meta.hasPfp && sessionToken) {
+          const img = document.createElement('img');
+          img.className = 'tw-avatar-img';
+          img.src = getMediaUrl('pfp');
+          img.alt = `${name} profile picture`;
+          img.addEventListener('error', () => {
+            profileAvatarSlot.textContent = '';
+            profileAvatarSlot.appendChild(createBotSvg(66));
+          });
+          profileAvatarSlot.appendChild(img);
+        } else {
+          profileAvatarSlot.appendChild(createBotSvg(66));
+        }
+
+        // Photos sidebar 3x2 preview grid
+        const mediaCount = Number(meta.mediaCount || 0);
+        const mediaPreview = Array.isArray(meta.mediaPreview) ? meta.mediaPreview : [];
+        if (mediaCount > 0) {
+          photosCountBadge.textContent = String(mediaCount);
+          photosCountBadge.hidden = false;
+          sidebarPhotosTitle.textContent = `${mediaCount} Photos & media`;
+        } else {
+          photosCountBadge.hidden = true;
+        }
+
+        sidebarPhotosGrid.textContent = '';
+        if (mediaPreview.length > 0 && sessionToken) {
+          sidebarPhotosCard.hidden = false;
+          for (const item of mediaPreview.slice(0, 6)) {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'tw-media-mini-btn';
+            btn.title = item.text || item.desc || 'View photo';
+            const thumb = document.createElement('img');
+            thumb.src = getMediaUrl(item.key);
+            thumb.alt = item.desc || 'Posted photo';
+            thumb.loading = 'lazy';
+            btn.appendChild(thumb);
+            btn.addEventListener('click', () => openLightbox(item));
+            sidebarPhotosGrid.appendChild(btn);
+          }
+        } else {
+          sidebarPhotosCard.hidden = true;
+        }
       }
 
       function createSvg(pathD, width, height, fill = 'currentColor') {
@@ -610,7 +826,7 @@ const apiBaseUrl =
         return svg;
       }
 
-      function createBotAvatar(size = 44) {
+      function createBotSvg(size = 44) {
         const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
         svg.setAttribute('viewBox', '0 0 48 48');
         svg.setAttribute('width', String(size));
@@ -633,6 +849,35 @@ const apiBaseUrl =
         svg.appendChild(c);
         svg.appendChild(t);
         return svg;
+      }
+
+      function createBotAvatar(size = 44) {
+        const wrap = document.createElement('div');
+        wrap.className = 'tw-bot-avatar-wrap';
+        wrap.style.width = `${size}px`;
+        wrap.style.height = `${size}px`;
+        wrap.setAttribute('aria-hidden', 'true');
+
+        if (botMeta?.hasPfp && sessionToken) {
+          const img = document.createElement('img');
+          img.className = 'tw-bot-avatar-img';
+          img.src = getMediaUrl('pfp');
+          img.alt = '';
+          img.addEventListener('error', () => {
+            img.replaceWith(createBotSvg(size));
+          });
+          wrap.appendChild(img);
+        } else {
+          wrap.appendChild(createBotSvg(size));
+        }
+
+        if (size >= 34) {
+          const badge = document.createElement('span');
+          badge.className = 'tw-ai-avatar-badge-sm';
+          badge.textContent = 'AI';
+          wrap.appendChild(badge);
+        }
+        return wrap;
       }
 
       function createGuestAvatar(size = 44) {
@@ -685,16 +930,7 @@ const apiBaseUrl =
         const strong = document.createElement('strong');
         strong.className = 'tw-tweet-author';
         strong.textContent = botMeta.profile?.displayName || 'TimmoBot';
-        const verified = createSvg(
-          'M22.5 12.5c0-1.58-.875-2.95-2.148-3.6.154-.435.238-.905.238-1.4 0-2.21-1.71-3.998-3.818-3.998-.47 0-.92.084-1.336.25C14.818 2.415 13.51 1.5 12 1.5s-2.816.917-3.437 2.25c-.415-.165-.866-.25-1.336-.25-2.11 0-3.818 1.79-3.818 4 0 .494.083.964.237 1.4-1.272.65-2.147 2.018-2.147 3.6 0 1.495.782 2.798 1.942 3.486-.02.17-.032.34-.032.514 0 2.21 1.708 4 3.818 4 .47 0 .92-.086 1.335-.25.62 1.334 1.926 2.25 3.437 2.25 1.512 0 2.818-.916 3.437-2.25.415.163.865.248 1.336.248 2.11 0 3.818-1.79 3.818-4 0-.174-.012-.344-.033-.513 1.158-.687 1.943-1.99 1.943-3.484zm-6.616-3.334l-4.334 6.5c-.145.217-.382.334-.625.334-.143 0-.288-.04-.416-.126l-.115-.094-2.415-2.415c-.293-.293-.293-.768 0-1.06s.768-.294 1.06 0l1.77 1.767 3.825-5.74c.23-.345.696-.436 1.04-.207.346.23.44.696.21 1.04z',
-          15,
-          15,
-          '#1DA1F2'
-        );
-        const handle = document.createElement('span');
-        handle.className = 'tw-tweet-meta';
-        handle.textContent = `${botMeta.profile?.handle || '@timmobot'} · Pinned`;
-        header.append(strong, verified, handle);
+        header.append(strong, createAiTag('AI'), handle);
 
         const text = document.createElement('p');
         text.className = 'tw-tweet-text';
@@ -756,16 +992,10 @@ const apiBaseUrl =
         const botAuthor = document.createElement('strong');
         botAuthor.className = 'tw-tweet-author';
         botAuthor.textContent = botMeta?.profile?.displayName || 'TimmoBot';
-        const verified = createSvg(
-          'M22.5 12.5c0-1.58-.875-2.95-2.148-3.6.154-.435.238-.905.238-1.4 0-2.21-1.71-3.998-3.818-3.998-.47 0-.92.084-1.336.25C14.818 2.415 13.51 1.5 12 1.5s-2.816.917-3.437 2.25c-.415-.165-.866-.25-1.336-.25-2.11 0-3.818 1.79-3.818 4 0 .494.083.964.237 1.4-1.272.65-2.147 2.018-2.147 3.6 0 1.495.782 2.798 1.942 3.486-.02.17-.032.34-.032.514 0 2.21 1.708 4 3.818 4 .47 0 .92-.086 1.335-.25.62 1.334 1.926 2.25 3.437 2.25 1.512 0 2.818-.916 3.437-2.25.415.163.865.248 1.336.248 2.11 0 3.818-1.79 3.818-4 0-.174-.012-.344-.033-.513 1.158-.687 1.943-1.99 1.943-3.484zm-6.616-3.334l-4.334 6.5c-.145.217-.382.334-.625.334-.143 0-.288-.04-.416-.126l-.115-.094-2.415-2.415c-.293-.293-.293-.768 0-1.06s.768-.294 1.06 0l1.77 1.767 3.825-5.74c.23-.345.696-.436 1.04-.207.346.23.44.696.21 1.04z',
-          15,
-          15,
-          '#1DA1F2'
-        );
         const botMetaSpan = document.createElement('span');
         botMetaSpan.className = 'tw-tweet-meta';
         botMetaSpan.textContent = `${botMeta?.profile?.handle || '@timmobot'} · just now`;
-        botHeader.append(botAuthor, verified, botMetaSpan);
+        botHeader.append(botAuthor, createAiTag('AI'), botMetaSpan);
 
         const replyingTo = document.createElement('div');
         replyingTo.className = 'tw-replying-to';
@@ -829,7 +1059,31 @@ const apiBaseUrl =
           const txtLine = document.createElement('div');
           txtLine.className = 'tw-source-text';
           txtLine.textContent = src.text || '';
-          item.appendChild(txtLine);
+          if (src.mediaKey && sessionToken) {
+            const srcRow = document.createElement('div');
+            srcRow.className = 'tw-source-row';
+            const thumbBtn = document.createElement('button');
+            thumbBtn.type = 'button';
+            thumbBtn.className = 'tw-source-thumb-btn';
+            thumbBtn.title = src.imgDesc || 'View source photo';
+            const thumbImg = document.createElement('img');
+            thumbImg.src = getMediaUrl(src.mediaKey);
+            thumbImg.alt = src.imgDesc || 'Tweet photo';
+            thumbImg.loading = 'lazy';
+            thumbBtn.appendChild(thumbImg);
+            thumbBtn.addEventListener('click', () =>
+              openLightbox({
+                key: src.mediaKey,
+                caption: src.text || '',
+                desc: src.imgDesc || '',
+                date: src.date || '',
+              })
+            );
+            srcRow.append(txtLine, thumbBtn);
+            item.appendChild(srcRow);
+          } else {
+            item.appendChild(txtLine);
+          }
           if (src.q) {
             const qLine = document.createElement('div');
             qLine.className = 'tw-source-quote';
@@ -928,6 +1182,24 @@ const apiBaseUrl =
         replyP.className = 'tw-tweet-text';
         replyP.textContent = data.reply || '';
         botBody.appendChild(replyP);
+
+        if (data.attachedMedia?.key && sessionToken) {
+          const mediaCard = document.createElement('button');
+          mediaCard.type = 'button';
+          mediaCard.className = 'tw-reply-media-card';
+          const img = document.createElement('img');
+          img.src = getMediaUrl(data.attachedMedia.key);
+          img.alt = data.attachedMedia.desc || data.attachedMedia.caption || 'Attached photo';
+          img.loading = 'lazy';
+          const footer = document.createElement('span');
+          footer.className = 'tw-reply-media-footer';
+          const datePart = data.attachedMedia.date ? ` · ${String(data.attachedMedia.date).slice(0, 10)}` : '';
+          footer.textContent = `From real posts${datePart}`;
+          mediaCard.append(img, footer);
+          mediaCard.addEventListener('click', () => openLightbox(data.attachedMedia));
+          botBody.appendChild(mediaCard);
+        }
+
         botBody.appendChild(buildActionsAndSources(data));
         scrollToBottom();
       }
@@ -1076,16 +1348,10 @@ const apiBaseUrl =
         const author = document.createElement('strong');
         author.className = 'tw-tweet-author';
         author.textContent = botMeta?.profile?.displayName || 'TimmoBot';
-        const verified = createSvg(
-          'M22.5 12.5c0-1.58-.875-2.95-2.148-3.6.154-.435.238-.905.238-1.4 0-2.21-1.71-3.998-3.818-3.998-.47 0-.92.084-1.336.25C14.818 2.415 13.51 1.5 12 1.5s-2.816.917-3.437 2.25c-.415-.165-.866-.25-1.336-.25-2.11 0-3.818 1.79-3.818 4 0 .494.083.964.237 1.4-1.272.65-2.147 2.018-2.147 3.6 0 1.495.782 2.798 1.942 3.486-.02.17-.032.34-.032.514 0 2.21 1.708 4 3.818 4 .47 0 .92-.086 1.335-.25.62 1.334 1.926 2.25 3.437 2.25 1.512 0 2.818-.916 3.437-2.25.415.163.865.248 1.336.248 2.11 0 3.818-1.79 3.818-4 0-.174-.012-.344-.033-.513 1.158-.687 1.943-1.99 1.943-3.484zm-6.616-3.334l-4.334 6.5c-.145.217-.382.334-.625.334-.143 0-.288-.04-.416-.126l-.115-.094-2.415-2.415c-.293-.293-.293-.768 0-1.06s.768-.294 1.06 0l1.77 1.767 3.825-5.74c.23-.345.696-.436 1.04-.207.346.23.44.696.21 1.04z',
-          15,
-          15,
-          '#1DA1F2'
-        );
         const meta = document.createElement('span');
         meta.className = 'tw-tweet-meta';
         meta.textContent = `${botMeta?.profile?.handle || '@timmobot'} · just now`;
-        header.append(author, verified, meta);
+        header.append(author, createAiTag('AI'), meta);
 
         const commentP = document.createElement('p');
         commentP.className = 'tw-tweet-text';
@@ -1275,10 +1541,336 @@ const apiBaseUrl =
         }
       }
 
+      async function loadPhotosGallery() {
+        if (!sessionToken) return;
+        if (mediaListCache) {
+          renderPhotosGallery(mediaListCache);
+          return;
+        }
+        photosStatusEl.textContent = 'Loading scraped photos...';
+        photosStatusEl.hidden = false;
+        photosGalleryGrid.textContent = '';
+
+        try {
+          const res = await fetch(`${API_BASE}/api/media-list`, {
+            headers: { Authorization: `Bearer ${sessionToken}` },
+          });
+          if (res.status === 401) {
+            logout('Your session expired. Please log in again.');
+            return;
+          }
+          if (!res.ok) throw new Error('Failed to load photos');
+          mediaListCache = await res.json();
+          renderPhotosGallery(mediaListCache);
+        } catch (err) {
+          photosStatusEl.textContent = err instanceof Error ? err.message : 'Could not load photos.';
+          photosStatusEl.hidden = false;
+        }
+      }
+
+      function renderPhotosGallery(data) {
+        const items = Array.isArray(data?.items) ? data.items : [];
+        photosGalleryGrid.textContent = '';
+        if (items.length === 0) {
+          photosStatusEl.textContent = 'No scraped photos found in index yet.';
+          photosStatusEl.hidden = false;
+          return;
+        }
+        photosStatusEl.hidden = true;
+
+        for (const item of items) {
+          const cardBtn = document.createElement('button');
+          cardBtn.type = 'button';
+          cardBtn.className = 'tw-photo-tile';
+
+          const img = document.createElement('img');
+          img.src = getMediaUrl(item.key);
+          img.alt = item.desc || item.text || 'Posted photo';
+          img.loading = 'lazy';
+
+          const meta = document.createElement('div');
+          meta.className = 'tw-photo-tile-meta';
+          const dateEl = document.createElement('span');
+          dateEl.className = 'tw-photo-tile-date';
+          dateEl.textContent = item.date ? String(item.date).slice(0, 10) : '';
+          const capEl = document.createElement('span');
+          capEl.className = 'tw-photo-tile-cap';
+          capEl.textContent = item.text || item.desc || 'Photo post';
+          meta.append(dateEl, capEl);
+
+          cardBtn.append(img, meta);
+          cardBtn.addEventListener('click', () => openLightbox(item));
+          photosGalleryGrid.appendChild(cardBtn);
+        }
+      }
+
+      async function loadStatsPage() {
+        if (!sessionToken) return;
+        if (statsCache) {
+          renderStatsPage(statsCache);
+          return;
+        }
+        statsStatusEl.textContent = 'Loading corpus stats...';
+        statsStatusEl.hidden = false;
+        statsContentEl.textContent = '';
+
+        try {
+          const res = await fetch(`${API_BASE}/api/stats`, {
+            headers: { Authorization: `Bearer ${sessionToken}` },
+          });
+          if (res.status === 401) {
+            logout('Your session expired. Please log in again.');
+            return;
+          }
+          if (!res.ok) throw new Error('Stats not available yet');
+          statsCache = await res.json();
+          renderStatsPage(statsCache);
+        } catch (err) {
+          statsStatusEl.textContent = err instanceof Error ? err.message : 'Could not load stats.';
+          statsStatusEl.hidden = false;
+        }
+      }
+
+      function makeStatHeroCard(kicker, bigVal, subText, accent = false) {
+        const card = document.createElement('div');
+        card.className = `tw-stat-hero-card${accent ? ' is-accent' : ''}`;
+        const k = document.createElement('div');
+        k.className = 'tw-stat-hero-kicker';
+        k.textContent = kicker;
+        const v = document.createElement('div');
+        v.className = 'tw-stat-hero-val';
+        v.textContent = bigVal;
+        const s = document.createElement('div');
+        s.className = 'tw-stat-hero-sub';
+        s.textContent = subText;
+        card.append(k, v, s);
+        return card;
+      }
+
+      function renderStatsPage(stats) {
+        statsStatusEl.hidden = true;
+        statsContentEl.textContent = '';
+
+        // 1. Hero Cards Row: Peak Year + AI Age + Brain Corpus
+        const heroGrid = document.createElement('div');
+        heroGrid.className = 'tw-stats-hero-grid';
+
+        const peak = stats.peakYear || { year: '—', count: 0, pct: 0 };
+        heroGrid.appendChild(
+          makeStatHeroCard(
+            'Most Active Year',
+            String(peak.year),
+            `${peak.count} X posts (${peak.pct}% of indexed tweets)`,
+            true
+          )
+        );
+
+        const ai = stats.aiAge || {};
+        const meanShort = ai.meanDate ? String(ai.meanDate).slice(0, 7) : '—';
+        const medShort = ai.medianDate ? String(ai.medianDate).slice(0, 7) : '—';
+        heroGrid.appendChild(
+          makeStatHeroCard(
+            'How Old is Timmo the AI?',
+            ai.ageEstimate || '~22–23',
+            `Brain centered ${meanShort} (median ${medShort}) · ~${ai.yearsBehindNow ?? '1.7'} yrs behind live date`
+          )
+        );
+
+        heroGrid.appendChild(
+          makeStatHeroCard(
+            'Indexed Corpus',
+            String(stats.totalEntries || 0),
+            `${stats.xCount || 0} X posts · ${stats.letterboxdCount || 0} films · ${stats.photoCount || 0} photos · ${stats.parentContextCount || 0} reply threads`
+          )
+        );
+        statsContentEl.appendChild(heroGrid);
+
+        // 2. AI Age Explainer Box
+        if (ai.ageNote) {
+          const ageBox = document.createElement('div');
+          ageBox.className = 'tw-stats-section tw-age-box';
+          const h2 = document.createElement('h2');
+          h2.className = 'tw-stats-section-title';
+          h2.textContent = 'AI Age & Timeline Snapshot';
+          const p = document.createElement('p');
+          p.className = 'tw-stats-note';
+          p.textContent = ai.ageNote;
+          const pills = document.createElement('div');
+          pills.className = 'tw-stats-mini-pills';
+          for (const txt of [
+            `Birthday clue: ${ai.birthdayClue || 'Spring'}`,
+            `Archive span: ${ai.spanYears ?? '—'} yrs`,
+            `Peak memory: ${ai.peakYear || peak.year}`,
+            `Bot built: ${ai.builtAt ? String(ai.builtAt).slice(0, 10) : '—'}`,
+          ]) {
+            const pill = document.createElement('span');
+            pill.className = 'tw-stats-mini-pill';
+            pill.textContent = txt;
+            pills.appendChild(pill);
+          }
+          ageBox.append(h2, p, pills);
+          statsContentEl.appendChild(ageBox);
+        }
+
+        // 3. Tweets by Year Bar Chart
+        const years = Array.isArray(stats.byYear) ? stats.byYear : [];
+        if (years.length > 0) {
+          const yearBox = document.createElement('div');
+          yearBox.className = 'tw-stats-section';
+          const h2 = document.createElement('h2');
+          h2.className = 'tw-stats-section-title';
+          h2.textContent = 'Indexed X Posts by Year';
+          yearBox.appendChild(h2);
+
+          const maxCount = Math.max(...years.map((y) => y.count), 1);
+          const barsWrap = document.createElement('div');
+          barsWrap.className = 'tw-year-bars';
+          for (const row of years) {
+            const isPeak = row.year === peak.year;
+            const barRow = document.createElement('div');
+            barRow.className = `tw-year-row${isPeak ? ' is-peak' : ''}`;
+
+            const label = document.createElement('span');
+            label.className = 'tw-year-label';
+            label.textContent = isPeak ? `${row.year} ★` : row.year;
+
+            const track = document.createElement('div');
+            track.className = 'tw-year-track';
+            const fill = document.createElement('div');
+            fill.className = 'tw-year-fill';
+            fill.style.width = `${Math.max(4, Math.round((row.count / maxCount) * 100))}%`;
+            track.appendChild(fill);
+
+            const val = document.createElement('span');
+            val.className = 'tw-year-val';
+            val.textContent = `${row.count} (${row.pct}%)`;
+
+            barRow.append(label, track, val);
+            barsWrap.appendChild(barRow);
+          }
+          yearBox.appendChild(barsWrap);
+          statsContentEl.appendChild(yearBox);
+        }
+
+        // 4. Writing Habits & Letterboxd + Peak Day/Hour
+        const comp = stats.composition || {};
+        const lb = stats.letterboxd || {};
+        const habitsGrid = document.createElement('div');
+        habitsGrid.className = 'tw-stats-two-col';
+
+        const compCard = document.createElement('div');
+        compCard.className = 'tw-stats-section';
+        const compTitle = document.createElement('h2');
+        compTitle.className = 'tw-stats-section-title';
+        compTitle.textContent = 'Voice & Habits';
+        const compList = document.createElement('ul');
+        compList.className = 'tw-stats-kv-list';
+        for (const [kLabel, kVal] of [
+          ['Lowercase tweets', `${comp.lowercasePct ?? 0}%`],
+          ['Average length', `${comp.avgChars ?? 0} chars`],
+          ['Replies / Originals', `${comp.replyCount ?? 0} / ${comp.originalCount ?? 0}`],
+          ['Quote tweets / Photos', `${comp.quoteCount ?? 0} / ${comp.withPhotoCount ?? 0}`],
+          ['Letterboxd films logged', `${lb.totalLogged ?? 0}${lb.avgRating ? ` (avg ${lb.avgRating}★, ${lb.fiveStarCount}× 5★)` : ''}`],
+        ]) {
+          const li = document.createElement('li');
+          const s1 = document.createElement('span');
+          s1.textContent = kLabel;
+          const s2 = document.createElement('strong');
+          s2.textContent = kVal;
+          li.append(s1, s2);
+          compList.appendChild(li);
+        }
+        compCard.append(compTitle, compList);
+        habitsGrid.appendChild(compCard);
+
+        const hours = Array.isArray(stats.byHourUtc) ? stats.byHourUtc : [];
+        const days = Array.isArray(stats.byDayOfWeek) ? stats.byDayOfWeek : [];
+        const timeCard = document.createElement('div');
+        timeCard.className = 'tw-stats-section';
+        const timeTitle = document.createElement('h2');
+        timeTitle.className = 'tw-stats-section-title';
+        const peakHourObj = hours.reduce((b, c) => (c.count > b.count ? c : b), { hour: 0, count: 0 });
+        const peakDayObj = days.reduce((b, c) => (c.count > b.count ? c : b), { day: '—', count: 0 });
+        timeTitle.textContent = `Posting Clock (Peak: ${peakDayObj.day} · ${String(peakHourObj.hour).padStart(2, '0')}:00 UTC)`;
+        const spark = document.createElement('div');
+        spark.className = 'tw-hour-spark';
+        const maxHour = Math.max(...hours.map((h) => h.count), 1);
+        for (const h of hours) {
+          const col = document.createElement('div');
+          col.className = `tw-hour-bar${h.hour === peakHourObj.hour ? ' is-peak' : ''}`;
+          col.style.height = `${Math.max(8, Math.round((h.count / maxHour) * 100))}%`;
+          col.title = `${String(h.hour).padStart(2, '0')}:00 UTC — ${h.count} posts`;
+          spark.appendChild(col);
+        }
+        const sparkLabels = document.createElement('div');
+        sparkLabels.className = 'tw-hour-labels';
+        sparkLabels.innerHTML = '<span>00h</span><span>06h</span><span>12h</span><span>18h</span><span>23h</span>';
+        timeCard.append(timeTitle, spark, sparkLabels);
+        habitsGrid.appendChild(timeCard);
+        statsContentEl.appendChild(habitsGrid);
+
+        // 5. Top Words (clickable) & Top Emojis
+        const words = Array.isArray(stats.topWords) ? stats.topWords : [];
+        const emojis = Array.isArray(stats.topEmojis) ? stats.topEmojis : [];
+        if (words.length > 0 || emojis.length > 0) {
+          const tokCard = document.createElement('div');
+          tokCard.className = 'tw-stats-section';
+          const tokTitle = document.createElement('h2');
+          tokTitle.className = 'tw-stats-section-title';
+          tokTitle.textContent = 'Most Used Words & Emojis (Tap a word to ask TimmoBot)';
+          tokCard.appendChild(tokTitle);
+
+          if (words.length > 0) {
+            const wordCloud = document.createElement('div');
+            wordCloud.className = 'tw-stats-chips';
+            for (const w of words) {
+              const btn = document.createElement('button');
+              btn.type = 'button';
+              btn.className = 'tw-stats-word-chip';
+              btn.textContent = `${w.word} (${w.count})`;
+              btn.addEventListener('click', () => triggerTrendPrompt(`thoughts on ${w.word}?`));
+              wordCloud.appendChild(btn);
+            }
+            tokCard.appendChild(wordCloud);
+          }
+
+          if (emojis.length > 0) {
+            const emCloud = document.createElement('div');
+            emCloud.className = 'tw-stats-chips tw-stats-emoji-chips';
+            for (const em of emojis) {
+              const span = document.createElement('span');
+              span.className = 'tw-stats-emoji-chip';
+              span.textContent = `${em.emoji} ×${em.count}`;
+              emCloud.appendChild(span);
+            }
+            tokCard.appendChild(emCloud);
+          }
+
+          statsContentEl.appendChild(tokCard);
+        }
+      }
+
       tabHome.addEventListener('click', () => setActiveView('home'));
       tabTrends.addEventListener('click', () => setActiveView('trends'));
       tabNews.addEventListener('click', () => setActiveView('news'));
+      tabPhotos.addEventListener('click', () => setActiveView('photos'));
+      tabStats.addEventListener('click', () => setActiveView('stats'));
       viewAllTrendsBtn.addEventListener('click', () => setActiveView('trends'));
+      viewAllPhotosBtn.addEventListener('click', () => setActiveView('photos'));
+      lightboxCloseBtn.addEventListener('click', closeLightbox);
+      mediaLightbox.addEventListener('click', (e) => {
+        if (e.target === mediaLightbox) closeLightbox();
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && !mediaLightbox.hidden) closeLightbox();
+      });
+      lightboxAskBtn.addEventListener('click', () => {
+        const cur = activeLightboxItem;
+        if (!cur || isSending) return;
+        const snippet = (cur.caption || cur.text || cur.desc || 'this photo').slice(0, 90);
+        closeLightbox();
+        triggerTrendPrompt(`what's the story behind this photo? "${snippet}"`);
+      });
       surpriseTrendBtn.addEventListener('click', () => {
         const prompts = Array.isArray(botMeta?.suggestedPrompts) ? botMeta.suggestedPrompts : [];
         if (prompts.length === 0 || isSending) return;
@@ -1355,10 +1947,7 @@ const apiBaseUrl =
 
       window.addEventListener('hashchange', () => {
         if (!sessionToken || chatView.hidden) return;
-        const nextView =
-          window.location.hash === '#trends'
-            ? 'trends'
-            : (window.location.hash === '#news' ? 'news' : 'home');
+        const nextView = resolveHashView();
         if (nextView !== activeView) {
           setActiveView(nextView, false);
         }
@@ -1737,8 +2326,27 @@ const apiBaseUrl =
 
   /* Profile Card */
   .tw-profile-banner {
+    position: relative;
     height: 95px;
     background: #1da1f2;
+    background-size: cover;
+    background-position: center;
+    overflow: hidden;
+  }
+
+  .tw-banner-ai-pill {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    padding: 0.14rem 0.48rem;
+    border-radius: 9999px;
+    background: rgba(20, 23, 26, 0.7);
+    backdrop-filter: blur(4px);
+    color: #ffffff;
+    font-size: 0.66rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    border: 1px solid rgba(255, 255, 255, 0.25);
   }
 
   .tw-profile-body {
@@ -1755,6 +2363,7 @@ const apiBaseUrl =
   }
 
   .tw-avatar-ring {
+    position: relative;
     width: 72px;
     height: 72px;
     border-radius: 50%;
@@ -1767,9 +2376,99 @@ const apiBaseUrl =
     flex-shrink: 0;
   }
 
-  .tw-avatar-ring svg {
+  .tw-avatar-inner {
     width: 100%;
     height: 100%;
+    border-radius: 50%;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .tw-avatar-inner svg,
+  .tw-avatar-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .tw-ai-avatar-badge {
+    position: absolute;
+    right: -2px;
+    bottom: -1px;
+    background: #1da1f2;
+    color: #ffffff;
+    border: 2px solid #ffffff;
+    border-radius: 9999px;
+    font-size: 0.58rem;
+    font-weight: 800;
+    line-height: 1;
+    padding: 0.15rem 0.34rem;
+    letter-spacing: 0.03em;
+  }
+
+  .tw-bot-avatar-wrap {
+    position: relative;
+    flex-shrink: 0;
+  }
+
+  .tw-bot-avatar-img {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    object-fit: cover;
+    display: block;
+    border: 1.5px solid rgba(29, 161, 242, 0.45);
+    background: #e8f5fd;
+  }
+
+  .tw-ai-avatar-badge-sm {
+    position: absolute;
+    right: -3px;
+    bottom: -2px;
+    background: #1da1f2;
+    color: #ffffff;
+    border: 1.5px solid #ffffff;
+    border-radius: 9999px;
+    font-size: 0.52rem;
+    font-weight: 800;
+    line-height: 1;
+    padding: 0.1rem 0.24rem;
+  }
+
+  .tw-ai-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.12rem 0.42rem;
+    border-radius: 4px;
+    background: #e8f5fd;
+    color: #1da1f2;
+    border: 1px solid #bde3fa;
+    font-size: 0.65rem;
+    font-weight: 800;
+    letter-spacing: 0.03em;
+    line-height: 1.1;
+  }
+
+  .tw-ai-tag {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.08rem 0.34rem;
+    border-radius: 4px;
+    background: #e8f5fd;
+    color: #1da1f2;
+    border: 1px solid #cce7f9;
+    font-size: 0.62rem;
+    font-weight: 800;
+    line-height: 1.1;
+  }
+
+  .tw-ai-disclaimer {
+    margin: -0.35rem 0 0.65rem;
+    font-size: 0.72rem;
+    color: #657786;
   }
 
   .tw-indexed-pill {
@@ -2615,6 +3314,492 @@ const apiBaseUrl =
     font-style: italic;
   }
 
+  .tw-source-row {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.6rem;
+  }
+
+  .tw-source-thumb-btn {
+    width: 48px;
+    height: 48px;
+    padding: 0;
+    border: 1px solid #d7e0e6;
+    border-radius: 6px;
+    overflow: hidden;
+    flex-shrink: 0;
+    cursor: pointer;
+    background: #f5f8fa;
+  }
+
+  .tw-source-thumb-btn img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  /* Inline Reply Photo Card */
+  .tw-reply-media-card {
+    display: block;
+    width: 100%;
+    max-width: 420px;
+    margin-top: 0.55rem;
+    padding: 0;
+    background: #f5f8fa;
+    border: 1px solid #d7e0e6;
+    border-radius: 10px;
+    overflow: hidden;
+    cursor: pointer;
+    text-align: left;
+    transition: border-color 0.12s ease;
+  }
+
+  .tw-reply-media-card:hover {
+    border-color: #1da1f2;
+  }
+
+  .tw-reply-media-card img {
+    width: 100%;
+    max-height: 290px;
+    object-fit: cover;
+    display: block;
+  }
+
+  .tw-reply-media-footer {
+    display: block;
+    padding: 0.35rem 0.65rem;
+    font-size: 0.72rem;
+    color: #657786;
+    background: #ffffff;
+    border-top: 1px solid #e6ecf0;
+  }
+
+  /* Sidebar 3x2 Photos Grid */
+  .tw-media-sidebar-card {
+    padding: 0.9rem 1rem 1rem;
+  }
+
+  .tw-media-mini-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 4px;
+    border-radius: 8px;
+    overflow: hidden;
+  }
+
+  .tw-media-mini-btn {
+    aspect-ratio: 1 / 1;
+    padding: 0;
+    border: none;
+    background: #f5f8fa;
+    cursor: pointer;
+    overflow: hidden;
+    display: block;
+  }
+
+  .tw-media-mini-btn img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform 0.15s ease;
+  }
+
+  .tw-media-mini-btn:hover img {
+    transform: scale(1.04);
+  }
+
+  /* Photos & Stats Dedicated Subpages */
+  .tw-photos-page,
+  .tw-stats-page {
+    min-width: 0;
+  }
+
+  .tw-subpage-status {
+    padding: 1.5rem 1.25rem;
+    text-align: center;
+    font-size: 0.9rem;
+    color: #657786;
+  }
+
+  .tw-photos-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.75rem;
+    padding: 1rem 1.25rem 1.25rem;
+  }
+
+  .tw-photo-tile {
+    display: flex;
+    flex-direction: column;
+    padding: 0;
+    background: #ffffff;
+    border: 1px solid #e1e8ed;
+    border-radius: 8px;
+    overflow: hidden;
+    cursor: pointer;
+    text-align: left;
+    font-family: inherit;
+    transition: border-color 0.12s ease, box-shadow 0.12s ease;
+  }
+
+  .tw-photo-tile:hover {
+    border-color: #1da1f2;
+    box-shadow: 0 2px 8px rgba(29, 161, 242, 0.14);
+  }
+
+  .tw-photo-tile img {
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    object-fit: cover;
+    display: block;
+    background: #f5f8fa;
+  }
+
+  .tw-photo-tile-meta {
+    padding: 0.45rem 0.55rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+  }
+
+  .tw-photo-tile-date {
+    font-size: 0.7rem;
+    font-weight: 700;
+    color: #657786;
+  }
+
+  .tw-photo-tile-cap {
+    font-size: 0.78rem;
+    color: #14171a;
+    line-height: 1.3;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  /* Stats Subpage */
+  .tw-stats-content {
+    padding: 1rem 1.25rem 1.35rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .tw-stats-hero-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.7rem;
+  }
+
+  .tw-stat-hero-card {
+    padding: 0.85rem 0.9rem;
+    border: 1px solid #e1e8ed;
+    border-radius: 8px;
+    background: #f9fbfc;
+  }
+
+  .tw-stat-hero-card.is-accent {
+    background: #e8f5fd;
+    border-color: #bde3fa;
+  }
+
+  .tw-stat-hero-kicker {
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    color: #657786;
+    margin-bottom: 0.25rem;
+  }
+
+  .tw-stat-hero-val {
+    font-size: 1.25rem;
+    font-weight: 800;
+    color: #14171a;
+    line-height: 1.2;
+    margin-bottom: 0.25rem;
+  }
+
+  .tw-stat-hero-card.is-accent .tw-stat-hero-val {
+    color: #1da1f2;
+    font-size: 1.55rem;
+  }
+
+  .tw-stat-hero-sub {
+    font-size: 0.76rem;
+    color: #657786;
+    line-height: 1.35;
+  }
+
+  .tw-stats-section {
+    padding: 0.9rem 1rem;
+    border: 1px solid #e1e8ed;
+    border-radius: 8px;
+    background: #ffffff;
+  }
+
+  .tw-age-box {
+    background: #f5f9fc;
+  }
+
+  .tw-stats-section-title {
+    margin: 0 0 0.65rem;
+    font-size: 0.88rem;
+    font-weight: 800;
+    color: #14171a;
+  }
+
+  .tw-stats-note {
+    margin: 0 0 0.65rem;
+    font-size: 0.84rem;
+    line-height: 1.45;
+    color: #14171a;
+  }
+
+  .tw-stats-mini-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+
+  .tw-stats-mini-pill {
+    font-size: 0.74rem;
+    font-weight: 700;
+    color: #1b2836;
+    background: #ffffff;
+    border: 1px solid #d7e0e6;
+    border-radius: 9999px;
+    padding: 0.2rem 0.6rem;
+  }
+
+  .tw-year-bars {
+    display: flex;
+    flex-direction: column;
+    gap: 0.48rem;
+  }
+
+  .tw-year-row {
+    display: grid;
+    grid-template-columns: 56px 1fr 96px;
+    align-items: center;
+    gap: 0.6rem;
+    font-size: 0.8rem;
+  }
+
+  .tw-year-label {
+    font-weight: 700;
+    color: #657786;
+  }
+
+  .tw-year-row.is-peak .tw-year-label,
+  .tw-year-row.is-peak .tw-year-val {
+    color: #1da1f2;
+    font-weight: 800;
+  }
+
+  .tw-year-track {
+    height: 12px;
+    border-radius: 9999px;
+    background: #e6ecf0;
+    overflow: hidden;
+  }
+
+  .tw-year-fill {
+    height: 100%;
+    border-radius: 9999px;
+    background: #8ecdf7;
+  }
+
+  .tw-year-row.is-peak .tw-year-fill {
+    background: #1da1f2;
+  }
+
+  .tw-year-val {
+    text-align: right;
+    font-size: 0.76rem;
+    color: #657786;
+    white-space: nowrap;
+  }
+
+  .tw-stats-two-col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.75rem;
+  }
+
+  .tw-stats-kv-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+    font-size: 0.8rem;
+  }
+
+  .tw-stats-kv-list li {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.5rem;
+    color: #657786;
+  }
+
+  .tw-stats-kv-list strong {
+    color: #14171a;
+    text-align: right;
+  }
+
+  .tw-hour-spark {
+    display: grid;
+    grid-template-columns: repeat(24, 1fr);
+    align-items: end;
+    gap: 2px;
+    height: 92px;
+    padding-top: 0.4rem;
+  }
+
+  .tw-hour-bar {
+    background: #a4d9f9;
+    border-radius: 2px 2px 0 0;
+    min-height: 4px;
+  }
+
+  .tw-hour-bar.is-peak {
+    background: #1da1f2;
+  }
+
+  .tw-hour-labels {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 0.35rem;
+    font-size: 0.68rem;
+    color: #657786;
+  }
+
+  .tw-stats-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+
+  .tw-stats-emoji-chips {
+    margin-top: 0.65rem;
+    padding-top: 0.65rem;
+    border-top: 1px solid #e6ecf0;
+  }
+
+  .tw-stats-word-chip {
+    padding: 0.25rem 0.6rem;
+    border-radius: 9999px;
+    border: 1px solid #bde3fa;
+    background: #f5f9fc;
+    color: #1da1f2;
+    font-family: inherit;
+    font-size: 0.76rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .tw-stats-word-chip:hover {
+    background: #e8f5fd;
+  }
+
+  .tw-stats-emoji-chip {
+    padding: 0.22rem 0.55rem;
+    border-radius: 9999px;
+    border: 1px solid #e1e8ed;
+    background: #f5f8fa;
+    font-size: 0.8rem;
+    color: #14171a;
+  }
+
+  /* Lightbox Modal */
+  .tw-lightbox {
+    position: fixed;
+    inset: 0;
+    z-index: 120;
+    background: rgba(20, 23, 26, 0.78);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+  }
+
+  .tw-lightbox-card {
+    position: relative;
+    width: min(100%, 560px);
+    max-height: 90vh;
+    overflow-y: auto;
+    background: #ffffff;
+    border-radius: 12px;
+    box-shadow: 0 14px 40px rgba(0, 0, 0, 0.35);
+  }
+
+  .tw-lightbox-close {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    z-index: 2;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    border: none;
+    background: rgba(20, 23, 26, 0.75);
+    color: #ffffff;
+    font-size: 1.2rem;
+    line-height: 1;
+    cursor: pointer;
+  }
+
+  .tw-lightbox-img-wrap {
+    background: #0f1419;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .tw-lightbox-img {
+    max-width: 100%;
+    max-height: 60vh;
+    object-fit: contain;
+    display: block;
+  }
+
+  .tw-lightbox-body {
+    padding: 0.9rem 1.1rem 1.1rem;
+  }
+
+  .tw-lightbox-date {
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: #657786;
+    margin-bottom: 0.3rem;
+  }
+
+  .tw-lightbox-caption {
+    margin: 0 0 0.45rem;
+    font-size: 0.92rem;
+    line-height: 1.4;
+    color: #14171a;
+    white-space: pre-wrap;
+  }
+
+  .tw-lightbox-desc {
+    margin: 0 0 0.75rem;
+    font-size: 0.78rem;
+    color: #657786;
+    font-style: italic;
+  }
+
+  .tw-lightbox-actions {
+    display: flex;
+    justify-content: flex-end;
+  }
+
   /* Mobile Optimization */
   @media (max-width: 820px) {
     .tw-main-grid {
@@ -2636,7 +3821,9 @@ const apiBaseUrl =
       border-radius: 0;
     }
 
-    .tw-trends-card {
+    .tw-trends-card,
+    .tw-media-sidebar-card,
+    .tw-ai-disclaimer {
       display: none;
     }
 
@@ -2736,6 +3923,21 @@ const apiBaseUrl =
       display: none;
     }
 
+    .tw-stats-hero-grid,
+    .tw-stats-two-col {
+      grid-template-columns: 1fr;
+    }
+
+    .tw-photos-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      padding: 0.75rem;
+      gap: 0.5rem;
+    }
+
+    .tw-stats-content {
+      padding: 0.8rem;
+    }
+
     .tw-input,
     .tw-compose-textarea {
       font-size: 16px;
@@ -2760,19 +3962,29 @@ const apiBaseUrl =
     }
 
     .tw-navbar-inner {
-      grid-template-columns: auto 1fr;
-      width: calc(100% - 0.6rem);
+      grid-template-columns: minmax(0, 1fr) auto;
+      width: calc(100% - 0.5rem);
+    }
+
+    .tw-nav-left {
+      min-width: 0;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .tw-nav-left::-webkit-scrollbar {
+      display: none;
     }
 
     .tw-nav-tab {
-      padding: 0 0.4rem;
-      font-size: 0.78rem;
-      gap: 0.22rem;
+      padding: 0 0.38rem;
+      font-size: 0.74rem;
+      gap: 0.2rem;
     }
 
     .tw-nav-tab svg {
-      width: 15px;
-      height: 15px;
+      width: 14px;
+      height: 14px;
     }
 
     .tw-nav-badge {
@@ -2781,6 +3993,7 @@ const apiBaseUrl =
 
     .tw-nav-right {
       gap: 0.25rem;
+      flex-shrink: 0;
     }
 
     .tw-nav-link-btn {
