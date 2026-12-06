@@ -221,7 +221,8 @@ const apiBaseUrl =
               <div class="tw-compose-actions">
                 <div class="tw-compose-left">
                   <select id="era-model-select" class="tw-model-select" aria-label="Choose Timmo era model">
-                    <option value="auto">Timmo Auto (Recency)</option>
+                    <option value="master">Timmo Master (All tweets ever)</option>
+                    <option value="auto" selected>Timmo Auto (Recency)</option>
                   </select>
                   <span class="tw-compose-hint">Enter to Tweet · Shift+Enter for new line</span>
                 </div>
@@ -769,9 +770,11 @@ const apiBaseUrl =
             const opt = document.createElement('option');
             opt.value = m.id;
             opt.textContent =
-              m.id === 'auto'
-                ? 'Timmo Auto (Recency)'
-                : `${m.label} (${m.ageTag} · ${m.tweetCount})`;
+              m.id === 'master'
+                ? `Timmo Master (All ${m.tweetCount.toLocaleString()} tweets)`
+                : m.id === 'auto'
+                  ? 'Timmo Auto (Recency)'
+                  : `${m.label} (${m.ageTag} · ${m.tweetCount})`;
             eraModelSelect.appendChild(opt);
           }
           const stillValid = eraList.some((m) => m.id === prevSelection);
@@ -1122,7 +1125,7 @@ const apiBaseUrl =
         const botMetaSpan = document.createElement('span');
         botMetaSpan.className = 'tw-tweet-meta';
         botMetaSpan.textContent = `${botMeta?.profile?.handle || '@timmobot'} · just now`;
-        const aiTagLabel = eraId && eraId !== 'auto' ? `AI · ${eraId}` : 'AI';
+        const aiTagLabel = eraId === 'master' ? 'AI · Master' : eraId && eraId !== 'auto' ? `AI · ${eraId}` : 'AI';
         botHeader.append(botAuthor, createAiTag(aiTagLabel), botMetaSpan);
 
         const replyingTo = document.createElement('div');
