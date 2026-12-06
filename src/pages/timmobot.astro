@@ -37,6 +37,12 @@ const apiBaseUrl =
               <span>Trends</span>
               <span id="trends-count-badge" class="tw-nav-badge" hidden>0</span>
             </button>
+            <button type="button" id="tab-news" class="tw-nav-tab" data-view="news">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true">
+                <path d="M4 5h16a1 1 0 0 1 1 1v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a1 1 0 0 1 1-1zm1 2v11h14V7H5zm2 2h6v4H7V9zm8 0h2v2h-2V9zm0 4h2v2h-2v-2zm-8 2h10v2H7v-2z" />
+              </svg>
+              <span>News</span>
+            </button>
           </nav>
         </div>
 
@@ -211,6 +217,90 @@ const apiBaseUrl =
           <ol class="tw-trends-full-list" id="trends-full-list"></ol>
         </div>
       </section>
+
+      <!-- Dedicated News Article Quote-Retweet Subpage -->
+      <section class="tw-news-page" id="news-view" aria-label="News article reaction" hidden>
+        <div class="tw-card tw-trends-page-card">
+          <div class="tw-trends-page-header">
+            <div>
+              <h1 class="tw-trends-page-title">Send TimmoBot a News Article</h1>
+              <p class="tw-trends-page-sub">
+                Drop an article link or paste a headline — he'll quote-retweet it if he cares, or tell you why he wouldn't even bother reading it.
+              </p>
+            </div>
+          </div>
+
+          <form id="news-form" class="tw-news-form">
+            <div class="tw-news-field">
+              <label for="news-url-input" class="tw-news-label">Article URL (optional)</label>
+              <input
+                id="news-url-input"
+                type="url"
+                class="tw-input"
+                placeholder="https://www.bbc.co.uk/sport/football/..."
+              />
+            </div>
+
+            <div class="tw-news-field">
+              <label for="news-text-input" class="tw-news-label">Headline or summary (works for paywalled sites too)</label>
+              <textarea
+                id="news-text-input"
+                class="tw-compose-textarea tw-news-textarea"
+                rows="3"
+                maxlength="2000"
+                placeholder="Paste a headline or short summary..."
+              ></textarea>
+            </div>
+
+            <div id="news-error" class="tw-alert-error" role="alert" hidden></div>
+
+            <div class="tw-news-actions">
+              <span class="tw-compose-hint">Tip: You can also paste any URL straight into the Home box</span>
+              <button type="submit" id="news-submit-btn" class="tw-pill-btn tw-pill-btn-primary">
+                Send to TimmoBot
+              </button>
+            </div>
+          </form>
+
+          <div class="tw-news-samples">
+            <div class="tw-news-samples-title">Quick Test Articles</div>
+            <div class="tw-news-samples-grid" id="news-samples-list">
+              <button
+                type="button"
+                class="tw-news-sample-btn"
+                data-news-text="Wolves suffer another frustrating Premier League defeat after late winner&#10;Wolverhampton Wanderers fell to another agonising Premier League defeat after conceding a stoppage-time winner despite spells of second-half pressure."
+              >
+                <span class="tw-sample-tag">Football · Wolves</span>
+                <span class="tw-sample-headline">Wolves suffer another frustrating Premier League defeat after late winner</span>
+              </button>
+              <button
+                type="button"
+                class="tw-news-sample-btn"
+                data-news-text="New Godzilla Minus Zero trailer drops ahead of global IMAX release&#10;Toho unveils a towering new look at King Ghidorah and city-wide destruction ahead of the theatrical IMAX premiere."
+              >
+                <span class="tw-sample-tag">Cinema · IMAX</span>
+                <span class="tw-sample-headline">New Godzilla Minus Zero trailer drops ahead of global IMAX release</span>
+              </button>
+              <button
+                type="button"
+                class="tw-news-sample-btn"
+                data-news-text="Central bank announces quarterly bond yield review and corporate tax consultation&#10;Economists gather for a three-day regulatory briefing on sovereign debt liquidity ratios and municipal fiscal frameworks."
+              >
+                <span class="tw-sample-tag">Finance · Dry</span>
+                <span class="tw-sample-headline">Central bank announces quarterly bond yield review and corporate tax consultation</span>
+              </button>
+              <button
+                type="button"
+                class="tw-news-sample-btn"
+                data-news-text="Paris Fashion Week debuts £4,500 minimalist tote bag trend for autumn&#10;Luxury houses showcased oversized neutral canvas accessories priced at £4,500 during Tuesday afternoon runway presentations."
+              >
+                <span class="tw-sample-tag">Fashion · PR</span>
+                <span class="tw-sample-headline">Paris Fashion Week debuts £4,500 minimalist tote bag trend for autumn</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
     </main>
   </div>
 
@@ -223,14 +313,23 @@ const apiBaseUrl =
       const chatView = document.getElementById('chat-view');
       const homeTimeline = document.getElementById('home-timeline');
       const trendsView = document.getElementById('trends-view');
+      const newsView = document.getElementById('news-view');
       const navBrandGuest = document.getElementById('nav-brand-guest');
       const navTabs = document.getElementById('nav-tabs');
       const navActions = document.getElementById('nav-session-actions');
       const tabHome = document.getElementById('tab-home');
       const tabTrends = document.getElementById('tab-trends');
+      const tabNews = document.getElementById('tab-news');
       const trendsCountBadge = document.getElementById('trends-count-badge');
       const viewAllTrendsBtn = document.getElementById('view-all-trends-btn');
       const surpriseTrendBtn = document.getElementById('surprise-trend-btn');
+
+      const newsForm = document.getElementById('news-form');
+      const newsUrlInput = document.getElementById('news-url-input');
+      const newsTextInput = document.getElementById('news-text-input');
+      const newsError = document.getElementById('news-error');
+      const newsSubmitBtn = document.getElementById('news-submit-btn');
+      const newsSamplesList = document.getElementById('news-samples-list');
 
       const loginForm = document.getElementById('login-form');
       const passwordInput = document.getElementById('password-input');
@@ -274,24 +373,37 @@ const apiBaseUrl =
       }
 
       function setActiveView(view, updateHash = true) {
-        activeView = view === 'trends' ? 'trends' : 'home';
+        activeView = view === 'trends' ? 'trends' : (view === 'news' ? 'news' : 'home');
         tabHome.classList.toggle('is-active', activeView === 'home');
         tabTrends.classList.toggle('is-active', activeView === 'trends');
+        tabNews.classList.toggle('is-active', activeView === 'news');
         homeTimeline.hidden = activeView !== 'home';
         trendsView.hidden = activeView !== 'trends';
+        newsView.hidden = activeView !== 'news';
 
         if (updateHash) {
-          const targetHash = activeView === 'trends' ? '#trends' : '#home';
+          const targetHash =
+            activeView === 'trends' ? '#trends' : (activeView === 'news' ? '#news' : '#home');
           if (window.location.hash !== targetHash) {
             window.history.pushState(null, '', targetHash);
           }
         }
 
-        if (activeView === 'trends') {
+        if (activeView === 'trends' || activeView === 'news') {
           window.scrollTo({ top: 0, behavior: 'smooth' });
         } else {
           scrollToBottom();
         }
+      }
+
+      function showNewsError(msg) {
+        if (!msg) {
+          newsError.hidden = true;
+          newsError.textContent = '';
+          return;
+        }
+        newsError.textContent = msg;
+        newsError.hidden = false;
       }
 
       function showLoginError(msg) {
@@ -323,9 +435,13 @@ const apiBaseUrl =
         navActions.hidden = false;
         showLoginError('');
         showTimelineError('');
+        showNewsError('');
         hydrateMeta(meta);
         renderEmptyPinnedIfNeeded();
-        const initialView = window.location.hash === '#trends' ? 'trends' : 'home';
+        const initialView =
+          window.location.hash === '#trends'
+            ? 'trends'
+            : (window.location.hash === '#news' ? 'news' : 'home');
         setActiveView(initialView, false);
         if (initialView === 'home' && window.innerWidth > 820) {
           tweetInput.focus();
@@ -642,14 +758,8 @@ const apiBaseUrl =
         return { thread, botBody, typingEl };
       }
 
-      function finalizeBotReply(botBody, typingEl, data) {
-        typingEl.remove();
-
-        const replyP = document.createElement('p');
-        replyP.className = 'tw-tweet-text';
-        replyP.textContent = data.reply || '';
-        botBody.appendChild(replyP);
-
+      function buildActionsAndSources(data) {
+        const wrapper = document.createDocumentFragment();
         const actionsBar = document.createElement('div');
         actionsBar.className = 'tw-tweet-actions';
 
@@ -668,11 +778,11 @@ const apiBaseUrl =
         replyBtn.addEventListener('click', () => tweetInput.focus());
 
         // Retweet button
-        let rtActive = false;
-        let rtCount = 0;
+        let rtActive = data.action === 'quote_retweet';
+        let rtCount = rtActive ? 1 : 0;
         const rtBtn = document.createElement('button');
         rtBtn.type = 'button';
-        rtBtn.className = 'tw-action-btn tw-rt-btn';
+        rtBtn.className = `tw-action-btn tw-rt-btn${rtActive ? ' is-active' : ''}`;
         rtBtn.title = 'Retweet';
         const rtSvg = createSvg(
           'M23.77 15.67c-.292-.293-.767-.293-1.06 0l-2.22 2.22V7.65c0-2.068-1.683-3.75-3.75-3.75h-5.85c-.414 0-.75.336-.75.75s.336.75.75.75h5.85c1.24 0 2.25 1.01 2.25 2.25v10.24l-2.22-2.22c-.293-.293-.768-.293-1.06 0s-.294.768 0 1.06l3.5 3.5c.145.147.337.22.53.22s.383-.072.53-.22l3.5-3.5c.294-.292.294-.767 0-1.06zm-10.66 3.28H7.26c-1.24 0-2.25-1.01-2.25-2.25V6.46l2.22 2.22c.148.147.34.22.532.22s.384-.073.53-.22c.293-.293.293-.768 0-1.06l-3.5-3.5c-.293-.294-.768-.294-1.06 0l-3.5 3.5c-.294.292-.294.767 0 1.06s.767.293 1.06 0l2.22-2.22V16.7c0 2.068 1.683 3.75 3.75 3.75h5.85c.414 0 .75-.336.75-.75s-.337-.75-.75-.75z',
@@ -680,7 +790,7 @@ const apiBaseUrl =
           16
         );
         const rtNum = document.createElement('span');
-        rtNum.textContent = '';
+        rtNum.textContent = rtCount ? String(rtCount) : '';
         rtBtn.append(rtSvg, rtNum);
         rtBtn.addEventListener('click', () => {
           rtActive = !rtActive;
@@ -731,7 +841,7 @@ const apiBaseUrl =
           drawerHeader.className = 'tw-sources-header';
           drawerHeader.textContent = data.grounded
             ? 'Retrieved real tweets grounding this reply'
-            : 'Closest retrieved tweets (low topic match — deflected in character)';
+            : 'Closest retrieved tweets (low topic match)';
           sourcesDrawer.appendChild(drawerHeader);
 
           for (const src of sources) {
@@ -762,11 +872,199 @@ const apiBaseUrl =
           });
         }
 
-        botBody.appendChild(actionsBar);
+        wrapper.appendChild(actionsBar);
         if (sourcesDrawer) {
-          botBody.appendChild(sourcesDrawer);
+          wrapper.appendChild(sourcesDrawer);
         }
+        return wrapper;
+      }
+
+      function finalizeBotReply(botBody, typingEl, data) {
+        typingEl.remove();
+
+        const replyP = document.createElement('p');
+        replyP.className = 'tw-tweet-text';
+        replyP.textContent = data.reply || '';
+        botBody.appendChild(replyP);
+        botBody.appendChild(buildActionsAndSources(data));
         scrollToBottom();
+      }
+
+      function buildArticleQuoteCard(article, isSkipped) {
+        const isSafeLink = Boolean(article?.url && /^https?:\/\//i.test(article.url));
+        const card = document.createElement(isSafeLink ? 'a' : 'div');
+        card.className = `tw-quote-card${isSkipped ? ' is-skipped' : ''}`;
+        if (isSafeLink) {
+          card.href = article.url;
+          card.target = '_blank';
+          card.rel = 'noopener noreferrer';
+        }
+
+        const sourceLine = document.createElement('div');
+        sourceLine.className = 'tw-quote-source';
+        const siteLabel = article?.siteName || article?.domain || 'News';
+        const domainExtra =
+          article?.domain && article?.siteName && article.siteName.toLowerCase() !== article.domain.toLowerCase()
+            ? ` · ${article.domain}`
+            : '';
+        sourceLine.textContent = `${siteLabel}${domainExtra}`;
+
+        const titleEl = document.createElement('div');
+        titleEl.className = 'tw-quote-title';
+        titleEl.textContent = article?.title || '';
+
+        card.append(sourceLine, titleEl);
+
+        if (article?.description && !isSkipped) {
+          const descEl = document.createElement('div');
+          descEl.className = 'tw-quote-desc';
+          descEl.textContent = article.description;
+          card.appendChild(descEl);
+        }
+
+        return card;
+      }
+
+      function buildNewsLoadingCard(labelText) {
+        const card = document.createElement('article');
+        card.className = 'tw-card tw-thread-card';
+
+        const row = document.createElement('div');
+        row.className = 'tw-tweet-row';
+
+        const col = document.createElement('div');
+        col.className = 'tw-avatar-col';
+        col.appendChild(createBotAvatar(42));
+
+        const body = document.createElement('div');
+        body.className = 'tw-tweet-body';
+
+        const header = document.createElement('div');
+        header.className = 'tw-tweet-header';
+        const author = document.createElement('strong');
+        author.className = 'tw-tweet-author';
+        author.textContent = botMeta?.profile?.displayName || 'TimmoBot';
+        const meta = document.createElement('span');
+        meta.className = 'tw-tweet-meta';
+        meta.textContent = `${botMeta?.profile?.handle || '@timmobot'} · reading news...`;
+        header.append(author, meta);
+
+        const typingEl = document.createElement('div');
+        typingEl.className = 'tw-typing';
+        typingEl.textContent = `Checking "${labelText.slice(0, 70)}${labelText.length > 70 ? '...' : ''}"`;
+        const dots = document.createElement('span');
+        dots.className = 'tw-typing-dots';
+        dots.innerHTML = '<span>.</span><span>.</span><span>.</span>';
+        typingEl.appendChild(dots);
+
+        body.append(header, typingEl);
+        row.append(col, body);
+        card.appendChild(row);
+        tweetFeed.appendChild(card);
+        scrollToBottom();
+        return { card, body, typingEl };
+      }
+
+      function finalizeNewsReaction(card, body, typingEl, data) {
+        typingEl.remove();
+        body.textContent = '';
+
+        const isSkipped = data.action === 'skip';
+        const eyebrow = document.createElement('div');
+        eyebrow.className = isSkipped ? 'tw-skip-eyebrow' : 'tw-rt-eyebrow';
+        if (isSkipped) {
+          eyebrow.textContent = "⊘ Wouldn't even read it";
+        } else {
+          eyebrow.appendChild(
+            createSvg(
+              'M23.77 15.67c-.292-.293-.767-.293-1.06 0l-2.22 2.22V7.65c0-2.068-1.683-3.75-3.75-3.75h-5.85c-.414 0-.75.336-.75.75s.336.75.75.75h5.85c1.24 0 2.25 1.01 2.25 2.25v10.24l-2.22-2.22c-.293-.293-.768-.293-1.06 0s-.294.768 0 1.06l3.5 3.5c.145.147.337.22.53.22s.383-.072.53-.22l3.5-3.5c.294-.292.294-.767 0-1.06zm-10.66 3.28H7.26c-1.24 0-2.25-1.01-2.25-2.25V6.46l2.22 2.22c.148.147.34.22.532.22s.384-.073.53-.22c.293-.293.293-.768 0-1.06l-3.5-3.5c-.293-.294-.768-.294-1.06 0l-3.5 3.5c-.294.292-.294.767 0 1.06s.767.293 1.06 0l2.22-2.22V16.7c0 2.068 1.683 3.75 3.75 3.75h5.85c.414 0 .75-.336.75-.75s-.337-.75-.75-.75z',
+              14,
+              14,
+              '#17BF63'
+            )
+          );
+          const rtText = document.createElement('span');
+          rtText.textContent = `${botMeta?.profile?.displayName || 'TimmoBot'} Quote-Retweeted`;
+          eyebrow.appendChild(rtText);
+        }
+        card.insertBefore(eyebrow, card.firstChild);
+
+        const header = document.createElement('div');
+        header.className = 'tw-tweet-header';
+        const author = document.createElement('strong');
+        author.className = 'tw-tweet-author';
+        author.textContent = botMeta?.profile?.displayName || 'TimmoBot';
+        const verified = createSvg(
+          'M22.5 12.5c0-1.58-.875-2.95-2.148-3.6.154-.435.238-.905.238-1.4 0-2.21-1.71-3.998-3.818-3.998-.47 0-.92.084-1.336.25C14.818 2.415 13.51 1.5 12 1.5s-2.816.917-3.437 2.25c-.415-.165-.866-.25-1.336-.25-2.11 0-3.818 1.79-3.818 4 0 .494.083.964.237 1.4-1.272.65-2.147 2.018-2.147 3.6 0 1.495.782 2.798 1.942 3.486-.02.17-.032.34-.032.514 0 2.21 1.708 4 3.818 4 .47 0 .92-.086 1.335-.25.62 1.334 1.926 2.25 3.437 2.25 1.512 0 2.818-.916 3.437-2.25.415.163.865.248 1.336.248 2.11 0 3.818-1.79 3.818-4 0-.174-.012-.344-.033-.513 1.158-.687 1.943-1.99 1.943-3.484zm-6.616-3.334l-4.334 6.5c-.145.217-.382.334-.625.334-.143 0-.288-.04-.416-.126l-.115-.094-2.415-2.415c-.293-.293-.293-.768 0-1.06s.768-.294 1.06 0l1.77 1.767 3.825-5.74c.23-.345.696-.436 1.04-.207.346.23.44.696.21 1.04z',
+          15,
+          15,
+          '#1DA1F2'
+        );
+        const meta = document.createElement('span');
+        meta.className = 'tw-tweet-meta';
+        meta.textContent = `${botMeta?.profile?.handle || '@timmobot'} · just now`;
+        header.append(author, verified, meta);
+
+        const commentP = document.createElement('p');
+        commentP.className = 'tw-tweet-text';
+        commentP.textContent = data.comment || '';
+
+        const quoteCard = buildArticleQuoteCard(data.article, isSkipped);
+        body.append(header, commentP, quoteCard, buildActionsAndSources({ ...data, grounded: !isSkipped }));
+        scrollToBottom();
+      }
+
+      async function sendNewsArticle({ url = '', text = '' }) {
+        const cleanUrl = url.trim();
+        const cleanText = text.trim();
+        if ((!cleanUrl && !cleanText) || isSending || !sessionToken) return;
+
+        isSending = true;
+        showTimelineError('');
+        showNewsError('');
+        newsSubmitBtn.disabled = true;
+        newsSubmitBtn.textContent = 'Reading...';
+        setActiveView('home');
+
+        const { card, body, typingEl } = buildNewsLoadingCard(cleanUrl || cleanText);
+
+        try {
+          const res = await fetch(`${API_BASE}/api/quote-news`, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              Authorization: `Bearer ${sessionToken}`,
+            },
+            body: JSON.stringify({
+              ...(cleanUrl ? { url: cleanUrl } : {}),
+              ...(cleanText ? { text: cleanText } : {}),
+            }),
+          });
+
+          if (res.status === 401) {
+            card.remove();
+            logout('Your session expired. Please log in again.');
+            return;
+          }
+
+          const payload = await res.json().catch(() => ({}));
+          if (!res.ok) {
+            throw new Error(payload.error || `Request failed (${res.status})`);
+          }
+
+          newsUrlInput.value = '';
+          newsTextInput.value = '';
+          history.push({ role: 'model', text: payload.comment || '' });
+          finalizeNewsReaction(card, body, typingEl, payload);
+        } catch (err) {
+          card.remove();
+          showTimelineError(err instanceof Error ? err.message : 'Unable to process news article.');
+        } finally {
+          isSending = false;
+          newsSubmitBtn.disabled = false;
+          newsSubmitBtn.textContent = 'Send to TimmoBot';
+          updateComposerState();
+        }
       }
 
       function updateComposerState() {
@@ -781,6 +1079,13 @@ const apiBaseUrl =
       async function sendPrompt(promptText) {
         const clean = promptText.trim();
         if (!clean || isSending || !sessionToken) return;
+
+        if (/^https?:\/\/\S+$/i.test(clean)) {
+          tweetInput.value = '';
+          updateComposerState();
+          await sendNewsArticle({ url: clean });
+          return;
+        }
 
         isSending = true;
         showTimelineError('');
@@ -830,6 +1135,7 @@ const apiBaseUrl =
 
       tabHome.addEventListener('click', () => setActiveView('home'));
       tabTrends.addEventListener('click', () => setActiveView('trends'));
+      tabNews.addEventListener('click', () => setActiveView('news'));
       viewAllTrendsBtn.addEventListener('click', () => setActiveView('trends'));
       surpriseTrendBtn.addEventListener('click', () => {
         const prompts = Array.isArray(botMeta?.suggestedPrompts) ? botMeta.suggestedPrompts : [];
@@ -838,9 +1144,32 @@ const apiBaseUrl =
         triggerTrendPrompt(pick);
       });
 
+      newsForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const url = newsUrlInput.value.trim();
+        const text = newsTextInput.value.trim();
+        if (!url && !text) {
+          showNewsError('Please enter a news URL or paste a headline.');
+          return;
+        }
+        sendNewsArticle({ url, text });
+      });
+
+      newsSamplesList.addEventListener('click', (e) => {
+        const btn = e.target instanceof Element ? e.target.closest('.tw-news-sample-btn') : null;
+        if (!btn || isSending) return;
+        const sampleText = btn.getAttribute('data-news-text') || '';
+        if (sampleText) {
+          sendNewsArticle({ text: sampleText });
+        }
+      });
+
       window.addEventListener('hashchange', () => {
         if (!sessionToken || chatView.hidden) return;
-        const nextView = window.location.hash === '#trends' ? 'trends' : 'home';
+        const nextView =
+          window.location.hash === '#trends'
+            ? 'trends'
+            : (window.location.hash === '#news' ? 'news' : 'home');
         if (nextView !== activeView) {
           setActiveView(nextView, false);
         }
@@ -1492,6 +1821,168 @@ const apiBaseUrl =
     color: #1da1f2;
   }
 
+  /* Dedicated News Subpage & Quote-Retweet Cards */
+  .tw-news-page {
+    min-width: 0;
+  }
+
+  .tw-news-form {
+    padding: 1rem 1.1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.8rem;
+  }
+
+  .tw-news-field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+  }
+
+  .tw-news-label {
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: #14171a;
+  }
+
+  .tw-news-textarea {
+    border-color: #ccd6dd;
+    border-radius: 6px;
+    min-height: 76px;
+  }
+
+  .tw-news-actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.65rem;
+    flex-wrap: wrap;
+  }
+
+  .tw-news-samples {
+    border-top: 1px solid #e1e8ed;
+    padding: 0.95rem 1.1rem 1.1rem;
+    background: #f5f8fa;
+  }
+
+  .tw-news-samples-title {
+    font-size: 0.8rem;
+    font-weight: 800;
+    color: #657786;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    margin-bottom: 0.65rem;
+  }
+
+  .tw-news-samples-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.55rem;
+  }
+
+  @media (max-width: 640px) {
+    .tw-news-samples-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .tw-news-sample-btn {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.22rem;
+    padding: 0.65rem 0.75rem;
+    background: #ffffff;
+    border: 1px solid #ccd6dd;
+    border-radius: 8px;
+    text-align: left;
+    font-family: inherit;
+    cursor: pointer;
+    transition: border-color 0.12s ease, background-color 0.12s ease;
+  }
+
+  .tw-news-sample-btn:hover {
+    border-color: #1da1f2;
+    background: #e8f5fd;
+  }
+
+  .tw-sample-tag {
+    font-size: 0.7rem;
+    font-weight: 800;
+    color: #1da1f2;
+  }
+
+  .tw-sample-headline {
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: #14171a;
+    line-height: 1.3;
+  }
+
+  .tw-rt-eyebrow,
+  .tw-skip-eyebrow {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    font-size: 0.74rem;
+    font-weight: 700;
+    color: #657786;
+    margin-left: 54px;
+    margin-bottom: 0.3rem;
+  }
+
+  .tw-rt-eyebrow {
+    color: #17bf63;
+  }
+
+  .tw-quote-card {
+    display: block;
+    margin: 0.25rem 0 0.6rem;
+    padding: 0.68rem 0.82rem;
+    border: 1px solid #ccd6dd;
+    border-radius: 10px;
+    background: #ffffff;
+    text-decoration: none;
+    color: inherit;
+    transition: background-color 0.12s ease, border-color 0.12s ease;
+  }
+
+  a.tw-quote-card:hover {
+    background: #f5f8fa;
+    border-color: #1da1f2;
+  }
+
+  .tw-quote-card.is-skipped {
+    background: #f5f8fa;
+    border-style: dashed;
+    opacity: 0.78;
+  }
+
+  .tw-quote-source {
+    font-size: 0.74rem;
+    font-weight: 700;
+    color: #657786;
+    margin-bottom: 0.18rem;
+  }
+
+  .tw-quote-title {
+    font-size: 0.9rem;
+    font-weight: 800;
+    color: #14171a;
+    line-height: 1.3;
+  }
+
+  .tw-quote-desc {
+    font-size: 0.82rem;
+    color: #657786;
+    line-height: 1.35;
+    margin-top: 0.25rem;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
   /* Timeline & Sticky Bottom Compose Box */
   .tw-timeline {
     min-height: calc(100vh - 68px);
@@ -1961,22 +2452,36 @@ const apiBaseUrl =
 
     .tw-navbar-inner {
       grid-template-columns: auto 1fr;
-      width: calc(100% - 0.75rem);
+      width: calc(100% - 0.6rem);
     }
 
     .tw-nav-tab {
-      padding: 0 0.45rem;
-      font-size: 0.8rem;
-      gap: 0.28rem;
+      padding: 0 0.4rem;
+      font-size: 0.78rem;
+      gap: 0.22rem;
+    }
+
+    .tw-nav-tab svg {
+      width: 15px;
+      height: 15px;
+    }
+
+    .tw-nav-badge {
+      display: none;
     }
 
     .tw-nav-right {
-      gap: 0.3rem;
+      gap: 0.25rem;
+    }
+
+    .tw-nav-link-btn {
+      padding: 0.25rem 0.35rem;
+      font-size: 0.76rem;
     }
 
     .tw-pill-btn-outline {
-      padding: 0.2rem 0.6rem;
-      font-size: 0.74rem;
+      padding: 0.2rem 0.55rem;
+      font-size: 0.72rem;
     }
   }
 </style>
