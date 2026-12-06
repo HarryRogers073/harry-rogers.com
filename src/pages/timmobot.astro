@@ -819,10 +819,17 @@ const apiBaseUrl =
           metaLine.className = 'tw-source-meta';
           const dateStr = src.date ? String(src.date).slice(0, 10) : '';
           metaLine.textContent = `${dateStr}${src.rep ? ` · replying to ${src.rep}` : ''}`;
+          item.appendChild(metaLine);
+          if (src.pt) {
+            const ptLine = document.createElement('div');
+            ptLine.className = 'tw-source-quote';
+            ptLine.textContent = `Replying to: "${src.pt}"`;
+            item.appendChild(ptLine);
+          }
           const txtLine = document.createElement('div');
           txtLine.className = 'tw-source-text';
           txtLine.textContent = src.text || '';
-          item.append(metaLine, txtLine);
+          item.appendChild(txtLine);
           if (src.q) {
             const qLine = document.createElement('div');
             qLine.className = 'tw-source-quote';
