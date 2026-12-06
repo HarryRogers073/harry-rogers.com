@@ -66,7 +66,7 @@ const apiBaseUrl =
         </div>
 
         <div class="tw-nav-right" id="nav-session-actions" hidden>
-          <button type="button" id="clear-thread-btn" class="tw-nav-link-btn">Clear</button>
+          <button type="button" id="clear-thread-btn" class="tw-nav-link-btn" title="Start a brand-new blank timeline page with no memory of earlier threads">New page</button>
           <button type="button" id="logout-btn" class="tw-pill-btn tw-pill-btn-outline">Log out</button>
         </div>
       </div>
@@ -197,6 +197,10 @@ const apiBaseUrl =
 
         <!-- Sticky Bottom Compose Tweet Box -->
         <div class="tw-card tw-compose-card">
+          <div id="compose-mode-bar" class="tw-compose-mode-bar" hidden>
+            <span id="compose-mode-label" class="tw-mode-pill"></span>
+            <button type="button" id="compose-mode-btn" class="tw-mode-switch-btn"></button>
+          </div>
           <div class="tw-compose-inner">
             <div class="tw-compose-avatar" aria-hidden="true">
               <svg viewBox="0 0 40 40" width="38" height="38">
@@ -467,6 +471,9 @@ const apiBaseUrl =
       const loginError = document.getElementById('login-error');
 
       const composeForm = document.getElementById('compose-form');
+      const composeModeBar = document.getElementById('compose-mode-bar');
+      const composeModeLabel = document.getElementById('compose-mode-label');
+      const composeModeBtn = document.getElementById('compose-mode-btn');
       const tweetInput = document.getElementById('tweet-input');
       const tweetSubmitBtn = document.getElementById('tweet-submit-btn');
       const charCounter = document.getElementById('char-counter');
@@ -492,12 +499,60 @@ const apiBaseUrl =
 
       let sessionToken = sessionStorage.getItem(TOKEN_KEY) || '';
       let botMeta = null;
-      let history = [];
+      let threads = [];
+      let activeThreadId = null;
+      let threadSeq = 1;
       let isSending = false;
       let activeView = 'home';
       let mediaListCache = null;
       let statsCache = null;
       let activeLightboxItem = null;
+
+      function getActiveThread() {
+        return activeThreadId ? threads.find((t) => t.id === activeThreadId) || null : null;
+      }
+
+      function updateComposeModeBar() {
+        const handleLabel = botMeta?.profile?.handle || 'TimmoBot';
+        if (threads.length === 0) {
+          composeModeBar.hidden = true;
+          tweetInput.placeholder = `Ask ${handleLabel} anything...`;
+          return;
+        }
+        composeModeBar.hidden = false;
+        const active = getActiveThread();
+        if (active) {
+          const shortPrev = active.preview.length > 36 ? `${active.preview.slice(0, 36)}…` : active.preview;
+          composeModeLabel.textContent = `Replying in thread · "${shortPrev}"`;
+          composeModeBtn.textContent = '+ New thread';
+          tweetInput.placeholder = `Reply to ${handleLabel} in this thread...`;
+        } else {
+          composeModeLabel.textContent = 'New thread on this page · may tie back to earlier threads';
+          composeModeBtn.textContent = '↩ Reply to last thread';
+          tweetInput.placeholder = `Start a new thread with ${handleLabel}...`;
+        }
+      }
+
+      function setActiveThread(threadId) {
+        activeThreadId = threadId && threads.some((t) => t.id === threadId) ? threadId : null;
+        for (const t of threads) {
+          t.cardEl.classList.toggle('is-active-thread', t.id === activeThreadId);
+        }
+        updateComposeModeBar();
+      }
+
+      function buildPageContext(excludeThreadId) {
+        const out = [];
+        for (const t of threads) {
+          if (t.id === excludeThreadId) continue;
+          const lastUser = [...t.turns].reverse().find((m) => m.role === 'user')?.text || '';
+          const lastBot = [...t.turns].reverse().find((m) => m.role === 'model')?.text || '';
+          if (lastUser && lastBot) {
+            out.push({ user: lastUser.slice(0, 220), bot: lastBot.slice(0, 220) });
+          }
+        }
+        return out.slice(-4);
+      }
 
       function getMediaUrl(key) {
         if (!key || !sessionToken) return '';
@@ -636,7 +691,9 @@ const apiBaseUrl =
       function logout(reason) {
         sessionToken = '';
         botMeta = null;
-        history = [];
+        threads = [];
+        activeThreadId = null;
+        updateComposeModeBar();
         mediaListCache = null;
         statsCache = null;
         closeLightbox();
@@ -667,7 +724,7 @@ const apiBaseUrl =
       function triggerTrendPrompt(promptText) {
         if (isSending) return;
         setActiveView('home');
-        sendPrompt(promptText);
+        sendPrompt(promptText, { forceNewThread: true });
       }
 
       function hydrateMeta(meta) {
@@ -677,7 +734,7 @@ const apiBaseUrl =
         displayNameEl.textContent = name;
         handleEl.textContent = p.handle || '@timmobot';
         bioEl.textContent = p.bio || '';
-        tweetInput.placeholder = `Ask ${p.handle || 'TimmoBot'} anything...`;
+        updateComposeModeBar();
 
         if (p.location) {
           locationEl.textContent = p.location;
@@ -943,9 +1000,32 @@ const apiBaseUrl =
         tweetFeed.appendChild(card);
       }
 
-      function buildThreadGroup(userText) {
-        const thread = document.createElement('div');
-        thread.className = 'tw-card tw-thread-card';
+      function appendTurnToThread(userText, targetThread = null) {
+        const pinned = document.getElementById('pinned-welcome-card');
+        if (pinned) pinned.remove();
+
+        let threadObj = targetThread;
+        let isNewThreadCard = false;
+        let prevBotLine = null;
+
+        if (!threadObj) {
+          isNewThreadCard = true;
+          const cardEl = document.createElement('div');
+          cardEl.className = 'tw-card tw-thread-card';
+          const id = `t-${threadSeq++}`;
+          cardEl.dataset.threadId = id;
+          threadObj = { id, cardEl, turns: [], preview: userText };
+          tweetFeed.appendChild(cardEl);
+        } else {
+          const botRows = threadObj.cardEl.querySelectorAll('.tw-bot-row');
+          const lastBotRow = botRows[botRows.length - 1];
+          const botCol = lastBotRow?.querySelector('.tw-avatar-col');
+          if (botCol && !botCol.querySelector('.tw-thread-line')) {
+            prevBotLine = document.createElement('div');
+            prevBotLine.className = 'tw-thread-line';
+            botCol.appendChild(prevBotLine);
+          }
+        }
 
         // User Tweet
         const userRow = document.createElement('div');
@@ -1014,11 +1094,10 @@ const apiBaseUrl =
 
         botBody.append(botHeader, replyingTo, typingEl);
         botRow.append(botCol, botBody);
-        thread.append(userRow, botRow);
+        threadObj.cardEl.append(userRow, botRow);
 
-        tweetFeed.appendChild(thread);
         scrollToBottom();
-        return { thread, botBody, typingEl };
+        return { threadObj, isNewThreadCard, userRow, botRow, botBody, typingEl, prevBotLine };
       }
 
       function attachSourcesDrawer(actionsBar, data) {
@@ -1103,7 +1182,7 @@ const apiBaseUrl =
         return sourcesDrawer;
       }
 
-      function buildActionsAndSources(data) {
+      function buildActionsAndSources(data, threadId = null) {
         const wrapper = document.createDocumentFragment();
         const actionsBar = document.createElement('div');
         actionsBar.className = 'tw-tweet-actions';
@@ -1112,7 +1191,7 @@ const apiBaseUrl =
         const replyBtn = document.createElement('button');
         replyBtn.type = 'button';
         replyBtn.className = 'tw-action-btn';
-        replyBtn.title = 'Reply';
+        replyBtn.title = threadId ? 'Reply in this thread' : 'Reply';
         replyBtn.appendChild(
           createSvg(
             'M14.046 2.242l-4.148-.01h-.002c-4.374 0-7.8 3.427-7.8 7.802 0 4.098 3.186 7.206 7.465 7.37v3.828c0 .108.044.286.12.403.142.225.384.347.632.347.138 0 .277-.038.402-.118.264-.168 6.473-4.14 8.088-5.506 1.902-1.61 3.04-3.97 3.043-6.312v-.017c-.006-4.367-3.43-7.787-7.8-7.788z',
@@ -1120,7 +1199,14 @@ const apiBaseUrl =
             16
           )
         );
-        replyBtn.addEventListener('click', () => tweetInput.focus());
+        const replyLabel = document.createElement('span');
+        replyLabel.className = 'tw-reply-action-label';
+        replyLabel.textContent = 'Reply';
+        replyBtn.appendChild(replyLabel);
+        replyBtn.addEventListener('click', () => {
+          if (threadId) setActiveThread(threadId);
+          tweetInput.focus();
+        });
 
         // Retweet button
         let rtActive = data.action === 'quote_retweet';
@@ -1175,7 +1261,7 @@ const apiBaseUrl =
         return wrapper;
       }
 
-      function finalizeBotReply(botBody, typingEl, data) {
+      function finalizeBotReply(botBody, typingEl, data, threadId = null) {
         typingEl.remove();
 
         const replyP = document.createElement('p');
@@ -1200,7 +1286,7 @@ const apiBaseUrl =
           botBody.appendChild(mediaCard);
         }
 
-        botBody.appendChild(buildActionsAndSources(data));
+        botBody.appendChild(buildActionsAndSources(data, threadId));
         scrollToBottom();
       }
 
@@ -1461,7 +1547,18 @@ const apiBaseUrl =
           newsTextInput.value = '';
           clearSelectedFile();
           if (payload.posted !== false) {
-            history.push({ role: 'model', text: payload.comment || '' });
+            const pinned = document.getElementById('pinned-welcome-card');
+            if (pinned) pinned.remove();
+            threads.push({
+              id: `t-${threadSeq++}`,
+              cardEl: card,
+              turns: [
+                { role: 'user', text: `Shared article: ${payload.article?.title || labelText}` },
+                { role: 'model', text: payload.comment || '' },
+              ],
+              preview: payload.article?.title || labelText,
+            });
+            setActiveThread(null);
           }
           finalizeNewsReaction(card, body, typingEl, payload);
         } catch (err) {
@@ -1484,7 +1581,7 @@ const apiBaseUrl =
         tweetSubmitBtn.disabled = isSending || tweetInput.value.trim().length === 0 || len > 500;
       }
 
-      async function sendPrompt(promptText) {
+      async function sendPrompt(promptText, { forceNewThread = false } = {}) {
         const clean = promptText.trim();
         if (!clean || isSending || !sessionToken) return;
 
@@ -1495,12 +1592,17 @@ const apiBaseUrl =
           return;
         }
 
+        const targetThread = forceNewThread ? null : getActiveThread();
+        const mode = targetThread ? 'reply' : 'new_thread';
+        const requestHistory = targetThread ? targetThread.turns.slice(-8) : [];
+        const pageContext = buildPageContext(targetThread ? targetThread.id : null);
+
         isSending = true;
         showTimelineError('');
         tweetInput.value = '';
         updateComposerState();
 
-        const { thread, botBody, typingEl } = buildThreadGroup(clean);
+        const turnUi = appendTurnToThread(clean, targetThread);
 
         try {
           const res = await fetch(`${API_BASE}/api/chat`, {
@@ -1511,12 +1613,19 @@ const apiBaseUrl =
             },
             body: JSON.stringify({
               message: clean,
-              history: history.slice(-6),
+              mode,
+              history: requestHistory,
+              ...(pageContext.length > 0 ? { pageContext } : {}),
             }),
           });
 
           if (res.status === 401) {
-            thread.remove();
+            if (turnUi.isNewThreadCard) turnUi.threadObj.cardEl.remove();
+            else {
+              turnUi.userRow.remove();
+              turnUi.botRow.remove();
+              turnUi.prevBotLine?.remove();
+            }
             logout('Your session expired. Please log in again.');
             return;
           }
@@ -1526,11 +1635,22 @@ const apiBaseUrl =
             throw new Error(payload.error || `Request failed (${res.status})`);
           }
 
-          history.push({ role: 'user', text: clean });
-          history.push({ role: 'model', text: payload.reply || '' });
-          finalizeBotReply(botBody, typingEl, payload);
+          if (turnUi.isNewThreadCard) {
+            threads.push(turnUi.threadObj);
+          }
+          turnUi.threadObj.turns.push({ role: 'user', text: clean });
+          turnUi.threadObj.turns.push({ role: 'model', text: payload.reply || '' });
+          setActiveThread(turnUi.threadObj.id);
+          finalizeBotReply(turnUi.botBody, turnUi.typingEl, payload, turnUi.threadObj.id);
         } catch (err) {
-          thread.remove();
+          if (turnUi.isNewThreadCard) {
+            turnUi.threadObj.cardEl.remove();
+          } else {
+            turnUi.userRow.remove();
+            turnUi.botRow.remove();
+            turnUi.prevBotLine?.remove();
+          }
+          renderEmptyPinnedIfNeeded();
           showTimelineError(err instanceof Error ? err.message : 'Unable to reach TimmoBot API.');
         } finally {
           isSending = false;
@@ -1999,10 +2119,22 @@ const apiBaseUrl =
         }
       });
 
+      composeModeBtn.addEventListener('click', () => {
+        if (threads.length === 0) return;
+        if (activeThreadId !== null) {
+          setActiveThread(null);
+        } else {
+          setActiveThread(threads[threads.length - 1].id);
+        }
+        tweetInput.focus();
+      });
+
       clearThreadBtn.addEventListener('click', () => {
-        history = [];
+        threads = [];
+        activeThreadId = null;
         tweetFeed.textContent = '';
         showTimelineError('');
+        updateComposeModeBar();
         renderEmptyPinnedIfNeeded();
         setActiveView('home');
       });
@@ -3800,6 +3932,55 @@ const apiBaseUrl =
     justify-content: flex-end;
   }
 
+  /* Threading & Composer Mode Bar */
+  .tw-compose-mode-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding: 0.35rem 0.65rem;
+    margin-bottom: 0.5rem;
+    background: #f5f9fc;
+    border: 1px solid #d7e8f7;
+    border-radius: 6px;
+  }
+
+  .tw-mode-pill {
+    font-size: 0.74rem;
+    color: #5b7083;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .tw-mode-switch-btn {
+    flex-shrink: 0;
+    background: #ffffff;
+    border: 1px solid #bde3fa;
+    border-radius: 9999px;
+    padding: 0.16rem 0.55rem;
+    font-family: inherit;
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: #1da1f2;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  .tw-mode-switch-btn:hover {
+    background: #e8f5fd;
+  }
+
+  .tw-thread-card.is-active-thread {
+    border-left: 3px solid #1da1f2;
+  }
+
+  .tw-reply-action-label {
+    margin-left: 0.2rem;
+    font-size: 0.74rem;
+    font-weight: 700;
+  }
+
   /* Mobile Optimization */
   @media (max-width: 820px) {
     .tw-main-grid {
@@ -3997,13 +4178,15 @@ const apiBaseUrl =
     }
 
     .tw-nav-link-btn {
-      padding: 0.25rem 0.35rem;
-      font-size: 0.76rem;
+      padding: 0.25rem 0.25rem;
+      font-size: 0.72rem;
+      white-space: nowrap;
     }
 
     .tw-pill-btn-outline {
-      padding: 0.2rem 0.55rem;
-      font-size: 0.72rem;
+      padding: 0.2rem 0.48rem;
+      font-size: 0.7rem;
+      white-space: nowrap;
     }
   }
 </style>
