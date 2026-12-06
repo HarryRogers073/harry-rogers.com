@@ -987,6 +987,9 @@ const apiBaseUrl =
         const strong = document.createElement('strong');
         strong.className = 'tw-tweet-author';
         strong.textContent = botMeta.profile?.displayName || 'TimmoBot';
+        const handle = document.createElement('span');
+        handle.className = 'tw-tweet-meta';
+        handle.textContent = `${botMeta.profile?.handle || '@timmobot'} · Pinned`;
         header.append(strong, createAiTag('AI'), handle);
 
         const text = document.createElement('p');
